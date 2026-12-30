@@ -1,0 +1,112 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px 40px;
+}
+
+h1 {
+    text-align: center;
+    color: #1a237e;
+    font-size: 30px;
+    font-weight: bold;
+}
+
+h2 {
+    text-align: center;
+    color: #1a237e;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+/* ===========================
+   1. TABULA - Vārds Uzvārds
+   =========================== */
+.tbl1 {
+    width: 70%;
+    border-collapse: collapse;
+    margin: 0 auto 30px auto;
+}
+
+.tbl1 th {
+    background-color: #4472c4;
+    color: white;
+    border: 1px solid #3361a5;
+    text-align: center;
+    font-size: 12pt;
+    font-weight: bold;
+}
+
+.tbl1 td {
+    border: 1px solid #b0c4de;
+    text-align: center;
+    font-size: 10pt;
+}
+
+/* ===========================
+   2. un 3. TABULA (vienāds stils)
+   =========================== */
+.tbl23 {
+    width: 70%;
+    border-collapse: collapse;
+    margin: 0 auto 35px auto;
+}
+
+.tbl23 td {
+    border: 1px solid #8ca8cc;
+    text-align: center;
+}
+
+/* Nepāra rindas - gaišas */
+.tbl23 tr.odd td {
+    background-color: #dce6f1;
+    font-size: 10pt;
+    font-weight: 600;
+    color: #1a237e;
+}
+
+/* Pāra rindas - tumšas */
+.tbl23 tr.even td {
+    background-color: #1a237e;
+    color: white;
+    font-size: 16pt;
+}
+
+/* Valodas šūnas (angļu) - speciāls stils */
+.lang {
+    background-color: #dce6f1 !important;
+    color: #1a237e !important;
+    font-weight: bold !important;
+    text-decoration: underline !important;
+    font-size: 10pt !important;
+}
+Pirmā līmeņa virsraksts centrēts (pēc uzdevuma) */
+/* Zilā krāsa (pēc uzdevuma) */
+
+/* ===========================
+   1. TABULA - Vārds Uzvārds
+   =========================== */
+/* 70% no ekrāna platuma (pēc uzdevuma) */
+/* Centrēta, 30px atkāpe apakšā */
+
+/* Brīvi izvēlēta krāsa galvenes šūnām */
+/* Balti burti (pēc uzdevuma) */
+
+/* 10pt otrās rindas teksts (pēc uzdevuma) */
+
+/* ===========================
+   2. un 3. TABULA (vienāds stils pēc uzdevuma)
+   =========================== */
+
+/* Nepāra rindas (1., 3., 5. utt.) - gaišs fons */
+/* Gaišzils fons */
+/* 10pt burtu izmērs (pēc uzdevuma) */
+/* Burtu biezums 600 (pēc uzdevuma) */
+
+/* Pāra rindas (2., 4., 6. utt.) - tumšs fons */
+/* Tumšzils fons */
+/* Balti burti */
+/* 16pt burtu izmērs (pēc uzdevuma) */
+
+/* Speciāla klase valodu šūnām (angļu, vācu utt.) -
+   ignorē even/odd stilu ar !important */
+/* Gaišs fons pat tumšā rindā */
+/* Pasvītrots kā paraugā */

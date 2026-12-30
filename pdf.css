@@ -1,0 +1,11 @@
+webix.ui({
+    rows:[
+        { view:"pdfbar", id:"toolbar" },
+        { 
+            view:"pdfviewer", 
+            id:"pdf", 
+            toolbar:"toolbar", 
+            url:"binary->files/WebixDocs.pdf"
+        }
+    ]
+});

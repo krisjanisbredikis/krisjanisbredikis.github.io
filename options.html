@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<title>Oracle SQL atbilde — iestatījumi</title>
+<style>
+  :root{--bg:#fff;--fg:#1d1d1f;--mut:#6b6b73;--line:#d4d4d8;--acc:#c74634}
+  @media (prefers-color-scheme:dark){:root{--bg:#1f1f23;--fg:#ececf0;--mut:#a1a1aa;--line:#3f3f46;--acc:#e0614d}}
+  body{max-width:560px;margin:32px auto;padding:0 16px;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  label{display:block;margin-top:18px;font-weight:600}
+  small{display:block;color:var(--mut);font-weight:400}
+  input,textarea{width:100%;box-sizing:border-box;margin-top:6px;padding:8px;border:1px solid var(--line);border-radius:4px;
+    background:var(--bg);color:var(--fg);font:inherit}
+  textarea{min-height:140px;font-family:Consolas,monospace;font-size:13px}
+  input:focus,textarea:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+  button{margin-top:20px;padding:8px 18px;border:0;border-radius:4px;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+  #status{margin-left:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+  <h1>Iestatījumi</h1>
+  <label for="apiKey">Anthropic API atslēga
+    <small>Glabājas tikai šajā pārlūkā (chrome.storage.local) un tiek sūtīta tikai uz api.anthropic.com.</small>
+  </label>
+  <input id="apiKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+
+  <label for="model">Modelis
+    <small>Atstāj tukšu, lai izmantotu noklusējumu (claude-sonnet-5-5).</small>
+  </label>
+  <input id="model" type="text" placeholder="claude-sonnet-5-5">
+
+  <label for="schema">Tabulu shēma (neobligāti)
+    <small>Ielīmē CREATE TABLE vai tabulu aprakstu, lai atbildes atbilstu taviem datiem.</small>
+  </label>
+  <textarea id="schema" placeholder="EMPLOYEES(EMPLOYEE_ID, FIRST_NAME, SALARY, DEPARTMENT_ID)&#10;DEPARTMENTS(DEPARTMENT_ID, DEPARTMENT_NAME)"></textarea>
+
+  <button id="save">Saglabāt</button><span id="status" aria-live="polite"></span>
+  <script src="options.js"></script>
+</body>
+</html>

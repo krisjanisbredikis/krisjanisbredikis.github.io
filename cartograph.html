@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cartograph · Maps List Exporter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,500&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root {
+    --ink: #1a1611;
+    --ink-2: #3a3228;
+    --paper: #f4ede1;
+    --paper-2: #ebe2d0;
+    --paper-3: #ddd2bb;
+    --rust: #b04a2f;
+    --rust-2: #8c3a23;
+    --moss: #4a5d3a;
+    --gold: #c89858;
+    --line: rgba(26, 22, 17, 0.12);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Fraunces', Georgia, serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  /* Topographic background — concentric contour-ish ellipses + faint grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse 1000px 700px at 15% 25%, transparent 38%, rgba(176,74,47,0.045) 39%, transparent 40%),
+      radial-gradient(ellipse 1000px 700px at 15% 25%, transparent 48%, rgba(176,74,47,0.035) 49%, transparent 50%),
+      radial-gradient(ellipse 1000px 700px at 15% 25%, transparent 58%, rgba(176,74,47,0.025) 59%, transparent 60%),
+      radial-gradient(ellipse 800px 600px at 85% 75%, transparent 32%, rgba(74,93,58,0.05) 33%, transparent 34%),
+      radial-gradient(ellipse 800px 600px at 85% 75%, transparent 44%, rgba(74,93,58,0.04) 45%, transparent 46%),
+      radial-gradient(ellipse 800px 600px at 85% 75%, transparent 56%, rgba(74,93,58,0.03) 57%, transparent 58%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(26,22,17,0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(26,22,17,0.035) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 64px 32px 96px;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--ink);
+    padding-bottom: 44px;
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--rust);
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .eyebrow::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--ink);
+    opacity: 0.25;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(48px, 8.5vw, 104px);
+    font-weight: 900;
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+    font-variation-settings: "opsz" 144;
+    margin-bottom: 28px;
+  }
+  h1 em {
+    font-style: italic;
+    font-weight: 500;
+    color: var(--rust);
+  }
+
+  .lede {
+    font-size: 19px;
+    max-width: 620px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    font-weight: 300;
+  }
+  .lede strong {
+    font-weight: 500;
+    color: var(--ink);
+    font-style: italic;
+  }
+
+  .compass {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 96px;
+    height: 96px;
+    color: var(--ink);
+    opacity: 0.55;
+    animation: drift 18s ease-in-out infinite;
+  }
+  @keyframes drift {
+    0%, 100% { transform: rotate(-3deg); }
+    50% { transform: rotate(3deg); }
+  }
+
+  /* Input card */
+  .input-card {
+    background: var(--paper-2);
+    border: 1px solid var(--ink);
+    padding: 32px 36px 28px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .input-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--ink);
+    transform: translate(8px, 8px);
+    z-index: -1;
+    background: var(--paper-3);
+  }
+
+  .input-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  #urlInput {
+    flex: 1;
+    min-width: 240px;
+    padding: 16px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    background: var(--paper);
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    outline: none;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  #urlInput::placeholder { color: rgba(26,22,17,0.35); }
+  #urlInput:focus {
+    background: #fffbf2;
+    box-shadow: 4px 4px 0 var(--ink);
+    transform: translate(-2px, -2px);
+  }
+
+  button.primary {
+    background: var(--ink);
+    color: var(--paper);
+    border: 1px solid var(--ink);
+    padding: 16px 36px;
+    font-family: 'Fraunces', serif;
+    font-size: 17px;
+    font-weight: 700;
+    font-style: italic;
+    letter-spacing: 0.005em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+  }
+  button.primary:hover:not(:disabled) {
+    background: var(--rust);
+    border-color: var(--rust);
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+  button.primary:active:not(:disabled) {
+    transform: translate(0, 0);
+    box-shadow: none;
+  }
+  button.primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  #status {
+    margin-top: 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    min-height: 18px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-loading { color: var(--moss); }
+  .status-error { color: var(--rust-2); }
+  .status-success { color: var(--moss); }
+  .status-info { color: var(--ink-2); }
+
+  .spinner {
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    border: 1.5px solid currentColor;
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Results */
+  .results-section {
+    margin-top: 64px;
+    animation: rise 0.5s ease-out;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid var(--ink);
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+  .results-header h2 {
+    font-size: clamp(32px, 5vw, 44px);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    line-height: 1;
+  }
+  .results-header h2 .count {
+    color: var(--rust);
+    font-style: italic;
+    font-weight: 900;
+  }
+  .results-header h2 .label {
+    font-weight: 300;
+    font-style: italic;
+  }
+
+  .export-buttons {
+    display: flex;
+    gap: 0;
+    border: 1px solid var(--ink);
+  }
+  .export-btn {
+    padding: 11px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: var(--paper);
+    border: none;
+    border-right: 1px solid var(--ink);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.12s, color 0.12s;
+  }
+  .export-btn:last-child { border-right: none; }
+  .export-btn:hover {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .export-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Places list */
+  .places-list { display: flex; flex-direction: column; }
+  .place-row {
+    display: grid;
+    grid-template-columns: 56px 1fr auto;
+    gap: 24px;
+    padding: 22px 4px;
+    border-bottom: 1px dashed var(--line);
+    align-items: start;
+    animation: rowIn 0.4s ease-out backwards;
+  }
+  @keyframes rowIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .place-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--rust);
+    padding-top: 4px;
+    letter-spacing: 0.05em;
+  }
+  .place-body {}
+  .place-name {
+    font-size: 22px;
+    font-weight: 500;
+    line-height: 1.25;
+    margin-bottom: 6px;
+    letter-spacing: -0.01em;
+  }
+  .place-address {
+    font-size: 14px;
+    color: var(--ink-2);
+    font-weight: 300;
+    margin-bottom: 8px;
+    line-height: 1.45;
+  }
+  .place-coords {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: rgba(26,22,17,0.6);
+    letter-spacing: 0.04em;
+  }
+  .place-coords span {
+    color: var(--rust);
+    margin-right: 4px;
+    margin-left: 0;
+  }
+  .place-coords .lng-label { margin-left: 12px; }
+
+  .place-link {
+    align-self: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 1px solid currentColor;
+    padding-bottom: 1px;
+    transition: color 0.15s;
+    white-space: nowrap;
+  }
+  .place-link:hover { color: var(--rust); }
+
+  /* Help */
+  .help {
+    margin-top: 80px;
+    padding-top: 32px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+    color: var(--ink-2);
+    line-height: 1.65;
+    max-width: 720px;
+  }
+  .help h3 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    color: var(--ink);
+  }
+  .help p { margin-bottom: 10px; }
+  .help em { color: var(--rust-2); font-style: italic; font-weight: 500; }
+  .help code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--paper-2);
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+  }
+
+  /* Empty illustration */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--ink-2);
+    font-style: italic;
+  }
+
+  @media (max-width: 720px) {
+    .container { padding: 40px 20px 64px; }
+    .compass { width: 64px; height: 64px; opacity: 0.35; }
+    .input-card { padding: 24px; }
+    .results-header { flex-direction: column; align-items: flex-start; }
+    .place-row { grid-template-columns: 36px 1fr; gap: 16px; }
+    .place-link { grid-column: 2; margin-top: 4px; align-self: start; }
+    .place-name { font-size: 19px; }
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Cartograph · v1.0 · Maps List Exporter</div>
+      <h1>Maps list,<br><em>charted.</em></h1>
+      <p class="lede">Paste a Google Maps shared list link. Get a clean, exportable register of every place — names, addresses, coordinates — ready as <strong>CSV, XLS, XLSX,</strong> or <strong>ODS</strong>.</p>
+
+      <svg class="compass" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="48" fill="none" stroke="currentColor" stroke-width="0.6"/>
+        <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="0.4"/>
+        <circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="0.3"/>
+        <path d="M50 6 L54 50 L50 94 L46 50 Z" fill="currentColor" opacity="0.7"/>
+        <path d="M6 50 L50 46 L94 50 L50 54 Z" fill="currentColor" opacity="0.35"/>
+        <circle cx="50" cy="50" r="2" fill="currentColor"/>
+        <text x="50" y="4.5" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="currentColor" font-weight="700">N</text>
+        <text x="50" y="99" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="currentColor" opacity="0.6">S</text>
+        <text x="2.5" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="currentColor" opacity="0.6">W</text>
+        <text x="97.5" y="52" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="6" fill="currentColor" opacity="0.6">E</text>
+      </svg>
+    </header>
+
+    <div class="input-card">
+      <label class="input-label" for="urlInput">▸ Source URL</label>
+      <div class="input-row">
+        <input type="url" id="urlInput" placeholder="https://maps.app.goo.gl/…  or  https://maps.goo.gl/…" spellcheck="false" autocomplete="off">
+        <button class="primary" id="convertBtn">Chart it</button>
+      </div>
+      <div id="status"></div>
+    </div>
+
+    <div class="results-section" id="resultsSection" style="display:none">
+      <div class="results-header">
+        <h2><span class="count" id="count">0</span> <span class="label">places</span></h2>
+        <div class="export-buttons" role="group" aria-label="Export format">
+          <button class="export-btn" data-format="csv">↓ CSV</button>
+          <button class="export-btn" data-format="xlsx">↓ XLSX</button>
+          <button class="export-btn" data-format="xls">↓ XLS</button>
+          <button class="export-btn" data-format="ods">↓ ODS</button>
+        </div>
+      </div>
+      <div class="places-list" id="placesList"></div>
+    </div>
+
+    <div class="help">
+      <h3>▸ How it works</h3>
+      <p>Cartograph follows your short link through a CORS proxy, then sifts the response for Google Place IDs (the <code>ChIJ…</code> tokens) and harvests the surrounding name, address, and coordinate data.</p>
+      <p>Filenames are timestamps in the form <code>YYYYMMDD_HHMMSS.ext</code> — e.g. <code>20260430_143022.xlsx</code>.</p>
+      <p><em>Heads up:</em> Google's embedded data format is undocumented and can shift. If a list returns fewer places than expected, it likely means part of the data only loads after JavaScript runs in a real browser session — outside what a static fetch can see.</p>
+    </div>
+  </div>
+
+<script>
+  let places = [];
+
+  const $ = (id) => document.getElementById(id);
+
+  function setStatus(msg, type = 'info') {
+    const el = $('status');
+    el.className = 'status-' + type;
+    if (type === 'loading') {
+      el.innerHTML = `<span class="spinner"></span><span></span>`;
+      el.querySelector('span:last-child').textContent = msg;
+    } else {
+      el.textContent = msg;
+    }
+  }
+
+  function timestamp() {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+  }
+
+  // Multiple proxies, tried in order.
+  async function fetchViaProxy(url) {
+    const proxies = [
+      (u) => `https://corsproxy.io/?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+      (u) => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+    ];
+    let lastErr;
+    for (let i = 0; i < proxies.length; i++) {
+      try {
+        const proxyUrl = proxies[i](url);
+        const r = await fetch(proxyUrl, { redirect: 'follow' });
+        if (!r.ok) { lastErr = new Error(`proxy ${i+1} returned ${r.status}`); continue; }
+        const text = await r.text();
+        if (text && text.length > 1000) return text;
+        lastErr = new Error(`proxy ${i+1} returned empty/short body`);
+      } catch (e) {
+        lastErr = e;
+      }
+    }
+    throw lastErr || new Error('All proxies failed');
+  }
+
+  // Heuristic extractor anchored on Google Place IDs (ChIJ…).
+  function extractPlaces(html) {
+    const out = [];
+    const seenIds = new Set();
+
+    // ChIJ place IDs — 22-32 char base64-ish tokens. Match both quoted forms.
+    const idRegex = /["\\]"?(ChIJ[A-Za-z0-9_-]{20,40})["\\]"?/g;
+    const ids = [];
+    let m;
+    while ((m = idRegex.exec(html)) !== null) {
+      ids.push({ id: m[1], idx: m.index });
+    }
+
+    // Common coordinate marker: [null,null,LAT,LNG]
+    const coordRegex = /\[null,null,(-?\d{1,2}\.\d{4,}),(-?\d{1,3}\.\d{4,})\]/;
+    // Looser numeric pair fallback: ,LAT,LNG,
+    const looseCoordRegex = /,(-?\d{1,2}\.\d{5,}),(-?\d{1,3}\.\d{5,}),/;
+
+    for (const { id, idx } of ids) {
+      if (seenIds.has(id)) continue;
+      seenIds.add(id);
+
+      const start = Math.max(0, idx - 5000);
+      const end = Math.min(html.length, idx + 5000);
+      const win = html.slice(start, end);
+
+      // Coordinates
+      let lat = null, lng = null;
+      const cm = win.match(coordRegex) || win.match(looseCoordRegex);
+      if (cm) {
+        const a = parseFloat(cm[1]), b = parseFloat(cm[2]);
+        if (Math.abs(a) <= 90 && Math.abs(b) <= 180) { lat = a; lng = b; }
+      }
+
+      // Pull all reasonable string candidates from window.
+      const strRegex = /"((?:[^"\\]|\\.){3,200})"/g;
+      const cands = [];
+      let s;
+      while ((s = strRegex.exec(win)) !== null) {
+        let v = s[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\').replace(/\\n/g, ' ').replace(/\\u0026/g, '&').trim();
+        if (!v) continue;
+        if (/^https?:\/\//i.test(v)) continue;
+        if (/^\/\//.test(v)) continue;
+        if (/^[a-z0-9]+\.(jpg|jpeg|png|webp|gif|svg|ico)$/i.test(v)) continue;
+        if (/^(GCID|ChIJ|0x[0-9a-f]+)/.test(v)) continue;
+        if (/^[\d:.,\s+\-]+$/.test(v)) continue;
+        if (/^(true|false|null)$/i.test(v)) continue;
+        if (/^[a-z]{2,3}([_-][A-Z]{2})?$/.test(v)) continue;       // locale codes
+        if (/^[A-Z]{2,3}$/.test(v) && v.length <= 3) continue;     // currency codes
+        if (v.length < 3) continue;
+        cands.push({ str: v, idx: s.index });
+      }
+      if (cands.length === 0) continue;
+
+      const idLocal = idx - start;
+      const distance = (c) => Math.abs(c.idx - idLocal);
+
+      // Name: short, has letters, not many commas
+      const nameCands = cands
+        .filter(c => c.str.length <= 90 && /[A-Za-zÀ-ÿ\u0370-\u1FFF\u2C00-\uD7FF]/.test(c.str) && c.str.split(',').length <= 2 && !/^\d/.test(c.str))
+        .sort((a,b) => distance(a) - distance(b));
+
+      // Address: digits AND comma AND has letters
+      const addrCands = cands
+        .filter(c => /\d/.test(c.str) && /,/.test(c.str) && /[A-Za-zÀ-ÿ]/.test(c.str) && c.str.length >= 8 && c.str.length <= 200)
+        .sort((a,b) => distance(a) - distance(b));
+
+      const name = (nameCands[0] || cands[0]).str;
+      const address = addrCands[0]?.str || '';
+
+      out.push({
+        name,
+        address,
+        latitude: lat,
+        longitude: lng,
+        place_id: id,
+        url: (lat != null && lng != null)
+          ? `https://www.google.com/maps/search/?api=1&query=${lat},${lng}&query_place_id=${id}`
+          : `https://www.google.com/maps/place/?q=place_id:${id}`,
+      });
+    }
+
+    // Fallback: if no ChIJ IDs were found, anchor on coordinate pairs.
+    if (out.length === 0) {
+      const seenCoord = new Set();
+      const re = /\[null,null,(-?\d{1,2}\.\d{4,}),(-?\d{1,3}\.\d{4,})\]/g;
+      let cm;
+      while ((cm = re.exec(html)) !== null) {
+        const lat = parseFloat(cm[1]), lng = parseFloat(cm[2]);
+        if (Math.abs(lat) > 90 || Math.abs(lng) > 180) continue;
+        const key = lat.toFixed(5) + ',' + lng.toFixed(5);
+        if (seenCoord.has(key)) continue;
+        seenCoord.add(key);
+        const start = Math.max(0, cm.index - 2500);
+        const end = Math.min(html.length, cm.index + 2500);
+        const win = html.slice(start, end);
+        const strs = [...win.matchAll(/"((?:[^"\\]|\\.){3,150})"/g)]
+          .map(m => m[1].replace(/\\"/g,'"').replace(/\\\\/g,'\\'))
+          .filter(v => /[A-Za-z]/.test(v) && !/^https?:/i.test(v) && v.length <= 120);
+        const name = strs[0] || `Place at ${lat.toFixed(4)}, ${lng.toFixed(4)}`;
+        out.push({
+          name, address: '', latitude: lat, longitude: lng, place_id: '',
+          url: `https://www.google.com/maps/?q=${lat},${lng}`,
+        });
+      }
+    }
+
+    return out;
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function renderPlaces(arr) {
+    const list = $('placesList');
+    list.innerHTML = '';
+    $('count').textContent = arr.length;
+
+    if (arr.length === 0) {
+      list.innerHTML = '<div class="empty-state">No places to chart yet.</div>';
+    } else {
+      arr.forEach((p, i) => {
+        const row = document.createElement('div');
+        row.className = 'place-row';
+        row.style.animationDelay = `${Math.min(i * 25, 500)}ms`;
+        const coords = (p.latitude != null && p.longitude != null)
+          ? `<div class="place-coords"><span>lat</span>${p.latitude.toFixed(6)}<span class="lng-label">lng</span>${p.longitude.toFixed(6)}</div>`
+          : '';
+        const link = p.url
+          ? `<a class="place-link" href="${escapeHtml(p.url)}" target="_blank" rel="noopener noreferrer">view ↗</a>`
+          : '';
+        row.innerHTML = `
+          <div class="place-num">${String(i+1).padStart(3,'0')}</div>
+          <div class="place-body">
+            <div class="place-name">${escapeHtml(p.name)}</div>
+            ${p.address ? `<div class="place-address">${escapeHtml(p.address)}</div>` : ''}
+            ${coords}
+          </div>
+          ${link}
+        `;
+        list.appendChild(row);
+      });
+    }
+
+    $('resultsSection').style.display = 'block';
+  }
+
+  async function process() {
+    const url = $('urlInput').value.trim();
+    if (!url) { setStatus('Paste a maps link to begin.', 'error'); return; }
+
+    if (!/^https?:\/\/(maps\.app\.goo\.gl|maps\.goo\.gl|goo\.gl\/maps|(?:www\.)?google\.[a-z.]+\/maps)/i.test(url)) {
+      setStatus('That doesn\'t look like a Google Maps share link.', 'error');
+      return;
+    }
+
+    $('convertBtn').disabled = true;
+    setStatus('Following redirect and fetching list…', 'loading');
+
+    try {
+      const html = await fetchViaProxy(url);
+      setStatus('Reading place data from response…', 'loading');
+      await new Promise(r => setTimeout(r, 180));
+
+      places = extractPlaces(html);
+
+      if (places.length === 0) {
+        setStatus('No places found in the response. The page may need JS to load its list, or the format has changed.', 'error');
+        $('resultsSection').style.display = 'none';
+        return;
+      }
+
+      setStatus(`Charted ${places.length} place${places.length === 1 ? '' : 's'}. Choose a format below to export.`, 'success');
+      renderPlaces(places);
+    } catch (e) {
+      console.error(e);
+      setStatus(`Fetch failed: ${e.message}. Try again, or verify the URL.`, 'error');
+    } finally {
+      $('convertBtn').disabled = false;
+    }
+  }
+
+  function exportData(format) {
+    if (!places.length) return;
+
+    const rows = places.map((p, i) => ({
+      '#': i + 1,
+      Name: p.name || '',
+      Address: p.address || '',
+      Latitude: p.latitude ?? '',
+      Longitude: p.longitude ?? '',
+      'Place ID': p.place_id || '',
+      URL: p.url || '',
+    }));
+
+    const ws = XLSX.utils.json_to_sheet(rows);
+    // Reasonable column widths
+    ws['!cols'] = [{wch:5},{wch:36},{wch:50},{wch:12},{wch:12},{wch:30},{wch:60}];
+
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Places');
+
+    const filename = `${timestamp()}.${format}`;
+
+    try {
+      if (format === 'csv') {
+        const csv = XLSX.utils.sheet_to_csv(ws);
+        const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 200);
+      } else if (format === 'xlsx') {
+        XLSX.writeFile(wb, filename, { bookType: 'xlsx' });
+      } else if (format === 'ods') {
+        XLSX.writeFile(wb, filename, { bookType: 'ods' });
+      } else if (format === 'xls') {
+        // SheetJS community no longer reliably writes binary BIFF8.
+        // XML Spreadsheet 2003 (xlml) opens cleanly in Excel under .xls extension.
+        XLSX.writeFile(wb, filename, { bookType: 'xlml' });
+      }
+      setStatus(`Exported ${filename}`, 'success');
+    } catch (e) {
+      console.error(e);
+      setStatus(`Export failed: ${e.message}`, 'error');
+    }
+  }
+
+  // Wire up
+  $('convertBtn').addEventListener('click', process);
+  $('urlInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); process(); }
+  });
+  document.querySelectorAll('.export-btn').forEach(btn => {
+    btn.addEventListener('click', () => exportData(btn.dataset.format));
+  });
+</script>
+</body>
+</html>

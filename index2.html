@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jelgavas Apkaimes Biedrība "Valdeka"</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    color:#333;
+    line-height:1.6;
+}
+
+header{
+    background:#1f5f3a;
+    color:white;
+    position:fixed;
+    width:100%;
+    top:0;
+    z-index:1000;
+}
+
+nav{
+    max-width:1200px;
+    margin:auto;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:20px;
+}
+
+.logo{
+    font-size:1.4rem;
+    font-weight:bold;
+}
+
+nav ul{
+    display:flex;
+    list-style:none;
+}
+
+nav li{
+    margin-left:25px;
+}
+
+nav a{
+    color:white;
+    text-decoration:none;
+}
+
+.hero{
+    height:100vh;
+    background:
+    linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,.45)),
+    url("https://images.unsplash.com/photo-1517457373958-b7bdd4587205");
+    background-size:cover;
+    background-position:center;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    color:white;
+}
+
+.hero-content{
+    max-width:800px;
+    padding:20px;
+}
+
+.hero h1{
+    font-size:4rem;
+    margin-bottom:20px;
+}
+
+.hero p{
+    font-size:1.3rem;
+    margin-bottom:30px;
+}
+
+.btn{
+    display:inline-block;
+    padding:15px 30px;
+    background:#3ba55d;
+    color:white;
+    text-decoration:none;
+    border-radius:8px;
+}
+
+section{
+    padding:90px 20px;
+}
+
+.container{
+    max-width:1200px;
+    margin:auto;
+}
+
+.section-title{
+    text-align:center;
+    margin-bottom:50px;
+}
+
+.section-title h2{
+    color:#1f5f3a;
+    font-size:2.2rem;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+    gap:30px;
+}
+
+.card{
+    background:white;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 5px 20px rgba(0,0,0,.08);
+}
+
+.card h3{
+    margin-bottom:15px;
+    color:#1f5f3a;
+}
+
+.about{
+    background:#f6f8f6;
+}
+
+.values{
+    background:#f0f7f2;
+}
+
+.values ul{
+    max-width:700px;
+    margin:auto;
+    list-style:none;
+}
+
+.values li{
+    margin:15px 0;
+    font-size:1.1rem;
+}
+
+.contact{
+    background:#1f5f3a;
+    color:white;
+    text-align:center;
+}
+
+footer{
+    background:#163f29;
+    color:white;
+    text-align:center;
+    padding:20px;
+}
+
+@media(max-width:768px){
+
+.hero h1{
+    font-size:2.4rem;
+}
+
+nav ul{
+    display:none;
+}
+
+}
+</style>
+</head>
+<body>
+
+<header>
+<nav>
+<div class="logo">Valdeka</div>
+
+<ul>
+<li><a href="#par">Par mums</a></li>
+<li><a href="#merki">Mērķi</a></li>
+<li><a href="#aktivitates">Aktivitātes</a></li>
+<li><a href="#kontakti">Kontakti</a></li>
+</ul>
+</nav>
+</header>
+
+<section class="hero">
+
+<div class="hero-content">
+
+<h1>Jelgavas Apkaimes Biedrība "Valdeka"</h1>
+
+<p>
+Kopā veidojam stipru, sakoptu un saliedētu Valdekas apkaimi.
+</p>
+
+<a href="#par" class="btn">
+Uzzināt vairāk
+</a>
+
+</div>
+
+</section>
+
+<section id="par" class="about">
+
+<div class="container">
+
+<div class="section-title">
+<h2>Par biedrību</h2>
+</div>
+
+<p style="text-align:center;max-width:900px;margin:auto;">
+Mūsu mērķis ir stiprināt Valdekas apkaimes attīstību,
+saliedētību un iedzīvotāju līdzdalību, veidojot vidi,
+kurā ir patīkami dzīvot, strādāt un atgriezties.
+</p>
+
+</div>
+
+</section>
+
+<section id="merki">
+
+<div class="container">
+
+<div class="section-title">
+<h2>Mūsu darbības virzieni</h2>
+</div>
+
+<div class="grid">
+
+<div class="card">
+<h3>Apkaimes attīstība</h3>
+<p>
+Veicinām ilgtspējīgu teritorijas attīstību un infrastruktūras uzlabojumus.
+</p>
+</div>
+
+<div class="card">
+<h3>Vides uzlabošana</h3>
+<p>
+Iesaistām iedzīvotājus apkārtējās vides sakārtošanā un labiekārtošanā.
+</p>
+</div>
+
+<div class="card">
+<h3>Jauniešu iesaiste</h3>
+<p>
+Atbalstām jauniešu iniciatīvas un līdzdalību kopienas dzīvē.
+</p>
+</div>
+
+<div class="card">
+<h3>Pilsoniskā sabiedrība</h3>
+<p>
+Veicinām sadarbību ar pašvaldību un iedzīvotāju līdzdalību lēmumu pieņemšanā.
+</p>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<section id="aktivitates" class="values">
+
+<div class="container">
+
+<div class="section-title">
+<h2>Ko mēs darām?</h2>
+</div>
+
+<ul>
+<li>✓ Organizējam apkaimes iniciatīvas</li>
+<li>✓ Iesniedzam un īstenojam projektus</li>
+<li>✓ Piedalāmies kopienas pasākumos</li>
+<li>✓ Veicinām informācijas apmaiņu starp iedzīvotājiem</li>
+<li>✓ Veidojam saliedētu Valdekas kopienu</li>
+</ul>
+
+</div>
+
+</section>
+
+<section class="contact" id="kontakti">
+
+<div class="container">
+
+<h2>Sazinieties ar mums</h2>
+
+<br>
+
+<p>
+📧 biedribavaldeka@gmail.com
+</p>
+
+<p>
+📍 Valdeka, Jelgava
+</p>
+
+<br>
+
+<h3>Valde</h3>
+
+<p>Dainis Keidāns</p>
+<p>Dace Skuča</p>
+<p>Uldis Krūklītis</p>
+
+<br>
+
+<a class="btn"
+href="https://www.facebook.com/share/1FTdPVu1Ju/"
+target="_blank">
+Facebook lapa
+</a>
+
+</div>
+
+</section>
+
+<footer>
+© 2026 Jelgavas Apkaimes Biedrība "Valdeka"
+</footer>
+
+</body>
+</html>

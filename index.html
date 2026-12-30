@@ -1,706 +1,131 @@
-<!doctype html>
-<!-- static pages build: 137d664 -->
+<!DOCTYPE html>
 <html lang="lv">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#07111f">
-  <meta name="description" content="Krišjānis Brēdiķis — IT speciālists, sistēmu administrators un topošais programmēšanas inženieris.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><rect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%2307111f%22/><text x=%2232%22 y=%2242%22 text-anchor=%22middle%22 font-family=%22Georgia%22 font-size=%2232%22 fill=%22%238de7c1%22>KB</text></svg>">
-  <title>Krišjānis Brēdiķis — IT Portfolio</title>
-  <style>
-    :root {
-      --bg: #07111f;
-      --surface: rgba(255, 255, 255, 0.055);
-      --surface-strong: rgba(255, 255, 255, 0.09);
-      --line: rgba(255, 255, 255, 0.11);
-      --text: #f4f7fb;
-      --muted: #a6b1c2;
-      --accent: #8de7c1;
-      --accent-strong: #57c99a;
-      --blue: #78aaff;
-      --warm: #f2c46d;
-      --radius: 22px;
-    }
-
-    * { box-sizing: border-box; }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      min-width: 320px;
-      color: var(--text);
-      background:
-        radial-gradient(circle at 82% 10%, rgba(87, 201, 154, 0.11), transparent 24rem),
-        radial-gradient(circle at 12% 75%, rgba(120, 170, 255, 0.08), transparent 28rem),
-        var(--bg);
-      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      line-height: 1.6;
-    }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      opacity: 0.17;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
-      background-size: 56px 56px;
-      mask-image: linear-gradient(to bottom, black, transparent 78%);
-    }
-
-    a { color: inherit; }
-
-    .shell {
-      width: min(1120px, calc(100% - 40px));
-      margin-inline: auto;
-    }
-
-    nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 82px;
-    }
-
-    .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      font-weight: 760;
-      letter-spacing: -0.02em;
-      text-decoration: none;
-    }
-
-    .brand-mark {
-      display: grid;
-      width: 38px;
-      height: 38px;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      color: var(--accent);
-      background: var(--surface);
-      font-family: Georgia, serif;
-      font-size: 18px;
-    }
-
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 24px;
-    }
-
-    .nav-links a {
-      color: var(--muted);
-      font-size: 14px;
-      font-weight: 650;
-      text-decoration: none;
-      transition: color 180ms ease;
-    }
-
-    .nav-links a:hover { color: var(--text); }
-
-    .hero {
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
-      align-items: center;
-      gap: 64px;
-      min-height: 590px;
-      padding: 64px 0 92px;
-    }
-
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 22px;
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.11em;
-      text-transform: uppercase;
-    }
-
-    .eyebrow::before {
-      content: "";
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 18px rgba(141, 231, 193, 0.8);
-    }
-
-    h1 {
-      max-width: 760px;
-      margin: 0;
-      font-size: clamp(52px, 7vw, 92px);
-      line-height: 0.96;
-      letter-spacing: -0.065em;
-    }
-
-    h1 span {
-      display: block;
-      color: var(--accent);
-    }
-
-    .intro {
-      max-width: 650px;
-      margin: 28px 0 34px;
-      color: var(--muted);
-      font-size: clamp(18px, 2vw, 21px);
-    }
-
-    .intro strong {
-      color: var(--text);
-      font-weight: 650;
-    }
-
-    .actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
-
-    .button {
-      display: inline-flex;
-      min-height: 50px;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 11px 18px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-      font-size: 14px;
-      font-weight: 750;
-      text-decoration: none;
-      transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
-    }
-
-    .button.primary {
-      border-color: var(--accent);
-      color: #07111f;
-      background: var(--accent);
-    }
-
-    .button:hover {
-      transform: translateY(-2px);
-      border-color: rgba(255, 255, 255, 0.24);
-      background: var(--surface-strong);
-    }
-
-    .button.primary:hover {
-      border-color: #a8f3d4;
-      background: #a8f3d4;
-    }
-
-    .portrait-card {
-      position: relative;
-      min-height: 430px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      border-radius: 28px;
-      background:
-        linear-gradient(145deg, rgba(141, 231, 193, 0.1), transparent 48%),
-        rgba(255, 255, 255, 0.035);
-      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.22);
-    }
-
-    .portrait-card::before,
-    .portrait-card::after {
-      content: "";
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(1px);
-    }
-
-    .portrait-card::before {
-      width: 300px;
-      height: 300px;
-      right: -70px;
-      top: -65px;
-      border: 1px solid rgba(141, 231, 193, 0.25);
-      box-shadow: inset 0 0 80px rgba(141, 231, 193, 0.05);
-    }
-
-    .portrait-card::after {
-      width: 220px;
-      height: 220px;
-      left: -65px;
-      bottom: -95px;
-      border: 1px solid rgba(120, 170, 255, 0.2);
-    }
-
-    .monogram {
-      position: absolute;
-      inset: 42px;
-      display: grid;
-      place-items: center;
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      border-radius: 50%;
-      color: rgba(244, 247, 251, 0.92);
-      background: linear-gradient(145deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.015));
-      font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(110px, 16vw, 150px);
-      line-height: 1;
-      letter-spacing: -0.12em;
-      text-indent: -0.12em;
-    }
-
-    .location {
-      position: absolute;
-      right: 20px;
-      bottom: 20px;
-      z-index: 2;
-      padding: 10px 13px;
-      border: 1px solid var(--line);
-      border-radius: 11px;
-      color: var(--muted);
-      background: rgba(7, 17, 31, 0.82);
-      backdrop-filter: blur(12px);
-      font-size: 13px;
-    }
-
-    section { padding: 72px 0; }
-
-    .section-heading {
-      display: flex;
-      align-items: end;
-      justify-content: space-between;
-      gap: 24px;
-      margin-bottom: 28px;
-    }
-
-    .section-heading h2 {
-      margin: 0;
-      font-size: clamp(34px, 5vw, 52px);
-      line-height: 1;
-      letter-spacing: -0.045em;
-    }
-
-    .section-heading p {
-      max-width: 430px;
-      margin: 0;
-      color: var(--muted);
-    }
-
-    .bento {
-      display: grid;
-      grid-template-columns: 1.35fr 0.65fr;
-      gap: 16px;
-    }
-
-    .card {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: var(--surface);
-    }
-
-    .about-card {
-      grid-row: span 2;
-      min-height: 310px;
-      padding: 34px;
-    }
-
-    .about-card p {
-      max-width: 680px;
-      margin: 12px 0 24px;
-      color: var(--muted);
-      font-size: 18px;
-    }
-
-    .about-card p:last-child { margin-bottom: 0; }
-
-    .stat-card {
-      display: flex;
-      min-height: 147px;
-      align-items: end;
-      justify-content: space-between;
-      padding: 24px;
-    }
-
-    .stat-card strong {
-      display: block;
-      color: var(--accent);
-      font-size: 43px;
-      line-height: 1;
-      letter-spacing: -0.05em;
-    }
-
-    .stat-card span {
-      max-width: 120px;
-      color: var(--muted);
-      font-size: 13px;
-      text-align: right;
-    }
-
-    .skills {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 16px;
-    }
-
-    .skill-card {
-      min-height: 220px;
-      padding: 28px;
-    }
-
-    .skill-icon {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      place-items: center;
-      margin-bottom: 44px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      color: var(--accent);
-      background: rgba(141, 231, 193, 0.07);
-      font-size: 18px;
-      font-weight: 800;
-    }
-
-    .skill-card:nth-child(2) .skill-icon {
-      color: var(--blue);
-      background: rgba(120, 170, 255, 0.07);
-    }
-
-    .skill-card:nth-child(3) .skill-icon {
-      color: var(--warm);
-      background: rgba(242, 196, 109, 0.07);
-    }
-
-    .skill-card h3 {
-      margin: 0 0 10px;
-      font-size: 20px;
-    }
-
-    .skill-card p {
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .projects {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-    }
-
-    .project-card {
-      position: relative;
-      min-height: 250px;
-      padding: 28px;
-      text-decoration: none;
-      transition: transform 180ms ease, border-color 180ms ease, background 180ms ease;
-    }
-
-    .project-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(141, 231, 193, 0.38);
-      background: var(--surface-strong);
-    }
-
-    .project-top {
-      display: flex;
-      align-items: start;
-      justify-content: space-between;
-      gap: 20px;
-    }
-
-    .tag {
-      display: inline-flex;
-      padding: 6px 9px;
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 750;
-    }
-
-    .arrow {
-      color: var(--muted);
-      font-size: 22px;
-      transition: transform 180ms ease, color 180ms ease;
-    }
-
-    .project-card:hover .arrow {
-      transform: translate(3px, -3px);
-      color: var(--accent);
-    }
-
-    .project-card h3 {
-      max-width: 430px;
-      margin: 58px 0 10px;
-      font-size: 24px;
-      line-height: 1.15;
-      letter-spacing: -0.025em;
-    }
-
-    .project-card p {
-      max-width: 520px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 14px;
-    }
-
-    .contact {
-      display: grid;
-      grid-template-columns: 1fr auto;
-      align-items: center;
-      gap: 32px;
-      margin: 32px 0 64px;
-      padding: 38px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background:
-        linear-gradient(100deg, rgba(141, 231, 193, 0.09), transparent 55%),
-        var(--surface);
-    }
-
-    .contact h2 {
-      margin: 0 0 6px;
-      font-size: clamp(32px, 5vw, 48px);
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-
-    .contact p {
-      margin: 0;
-      color: var(--muted);
-    }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 20px;
-      padding: 28px 0 40px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    footer a {
-      text-decoration: none;
-    }
-
-    footer a:hover { color: var(--text); }
-
-    .reveal {
-      opacity: 1;
-      transform: none;
-    }
-
-    @media (max-width: 820px) {
-      .shell { width: min(100% - 28px, 1120px); }
-      nav { height: 70px; }
-      .nav-links a:not(.mobile-hide) { display: none; }
-      .hero {
-        grid-template-columns: 1fr;
-        gap: 36px;
-        min-height: auto;
-        padding: 48px 0 64px;
-      }
-      .portrait-card { min-height: 330px; }
-      .monogram { inset: 28px; }
-      .bento, .projects { grid-template-columns: 1fr; }
-      .about-card { grid-row: auto; }
-      .skills { grid-template-columns: 1fr; }
-      .skill-card { min-height: 180px; }
-      .skill-icon { margin-bottom: 28px; }
-      .section-heading { align-items: start; flex-direction: column; }
-      .contact { grid-template-columns: 1fr; }
-    }
-
-    @media (max-width: 520px) {
-      h1 { font-size: 49px; }
-      .brand-name { display: none; }
-      .nav-links { gap: 8px; }
-      .actions { align-items: stretch; flex-direction: column; }
-      .button { width: 100%; }
-      section { padding: 52px 0; }
-      .stat-card { min-height: 120px; }
-      .project-card { min-height: 230px; }
-      .contact { padding: 26px; }
-      footer { flex-direction: column; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .reveal { opacity: 1; transform: none; transition: none; }
-      .button, .project-card { transition: none; }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PD_01_grupa_Brēdiķis</title>
+    <link rel="stylesheet" href="krisjanis-1.css">
 </head>
 <body>
-  <header class="shell">
-    <nav aria-label="Galvenā navigācija">
-      <a class="brand" href="#" aria-label="Uz sākumu">
-        <span class="brand-mark">KB</span>
-        <span class="brand-name">Krišjānis Brēdiķis</span>
-      </a>
-      <div class="nav-links">
-        <a href="#par-mani">Par mani</a>
-        <a href="#prasmes" class="mobile-hide">Prasmes</a>
-        <a href="#projekti" class="mobile-hide">Darbi</a>
-        <a href="#kontakti" class="mobile-hide">Saziņa</a>
-      </div>
-    </nav>
-
-    <div class="hero">
-      <div>
-        <div class="eyebrow">Pieejams jauniem izaicinājumiem</div>
-        <h1>Krišjānis <span>Brēdiķis</span></h1>
-        <p class="intro"><strong>IT speciālists un topošais programmēšanas inženieris.</strong><br>Sistēmu administrēšana, tīkli, tehniskais atbalsts un praktiski digitāli risinājumi.</p>
-        <div class="actions">
-          <a class="button primary" href="#projekti">Apskatīt darbus <span aria-hidden="true">↘</span></a>
-          <a class="button" href="CV_Krišjānis_Brēdiķis_updated2.docx" download>Lejupielādēt CV</a>
-        </div>
-      </div>
-
-      <div class="portrait-card" aria-label="Krišjāņa Brēdiķa iniciāļi">
-        <div class="monogram">KB</div>
-        <div class="location">📍 Jelgava, Latvija</div>
-      </div>
+<div class="rhombus">
+    <tr>
+    <th>JAUNUMI</th>
+    <th>DOKUMENTI</th>
+    <th>PAKALPOJUMI</th>
+    <th>DARBS</th>
+    <th>KONTAKTI</th>
+</tr>
+</div>
+<!-- ======= HEADER ======= -->
+<header>
+    <div class="header-teksts">
+        <h1>JELGAVA - Pilsēta izaugsmei</h1>
+        <ul>
+           
+        </ul>
     </div>
-  </header>
+</header>
+<!-- ======= MAIN ======= -->
+<main>
+    <h2 class="sadala-virsraksts">VISAS ZIŅAS</h2>
 
-  <main class="shell">
-    <section id="par-mani" class="reveal">
-      <div class="section-heading">
-        <h2>Par mani</h2>
-        <p>Tehniska pieredze, praktiska domāšana un vēlme izprast sistēmas no pamatprincipiem.</p>
-      </div>
+       <div class="kartes-konteiners">
 
-      <div class="bento">
-        <article class="card about-card">
-          <span class="tag">Profesionālais ceļš</span>
-          <p>Esmu ieguvis datorsistēmu tehniķa profesionālo kvalifikāciju Jelgavas Tehnikumā ar teicamu profesionālās kvalifikācijas eksāmena vērtējumu — 10 balles.</p>
-          <p>Kopš 2025. gada septembra studēju LBTU profesionālā bakalaura programmā “Informācijas tehnoloģijas ilgtspējīgai attīstībai”, gatavojoties programmēšanas inženiera kvalifikācijai.</p>
-        </article>
-        <article class="card stat-card">
-          <strong>10</strong>
-          <span>kvalifikācijas eksāmena vērtējums</span>
-        </article>
-        <article class="card stat-card">
-          <strong>LV</strong>
-          <span>Jelgava · Latvija</span>
-        </article>
-      </div>
-    </section>
-
-    <section id="prasmes" class="reveal">
-      <div class="section-heading">
-        <h2>Galvenās prasmes</h2>
-        <p>Apvienoju sistēmu uzturēšanu, tīklu pamatus un programmatūras izstrādi praktiskos risinājumos.</p>
-      </div>
-
-      <div class="skills">
-        <article class="card skill-card">
-          <div class="skill-icon">OS</div>
-          <h3>Sistēmas un atbalsts</h3>
-          <p>Windows 10/11, Windows Server, Linux, lietotāju tiesības, piekļuves pārvaldība un lietotāju tehniskais atbalsts.</p>
-        </article>
-        <article class="card skill-card">
-          <div class="skill-icon">NET</div>
-          <h3>Tīkli un drošība</h3>
-          <p>Datortīklu konfigurēšana, rezerves kopijas, pretvīrusu aizsardzība un datu atjaunošana.</p>
-        </article>
-        <article class="card skill-card">
-          <div class="skill-icon">{ }</div>
-          <h3>Izstrāde un dati</h3>
-          <p>JavaScript, React, HTML/CSS, SQL, PostgreSQL, PostGIS, Git un digitālo rīku izveide.</p>
-        </article>
-      </div>
-    </section>
-
-    <section id="projekti" class="reveal">
-      <div class="section-heading">
-        <h2>Izveidotie darbi</h2>
-        <p>Personīgi un izglītojoši projekti, kas pārvērš IT zināšanas praktiskā lietderībā.</p>
-      </div>
-
-      <div class="projects">
-        <a class="card project-card" href="https://github.com/krisjanisbredikis" target="_blank" rel="noreferrer">
-          <div class="project-top">
-            <span class="tag">2026 · Portfolio</span>
-            <span class="arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>Personīgais portfolio</h3>
-          <p>Digitālā vizītkarte, kas mitināta GitHub Pages vidē un apkopo manus darbus, prasmes un pieredzi.</p>
-        </a>
-
-        <a class="card project-card" href="baltic_roadtrip_16_days_jelgava_tallinn_vilnius.md">
-          <div class="project-top">
-            <span class="tag">Ceļojumu plānošana</span>
-            <span class="arrow" aria-hidden="true">↗</span>
-          </div>
-          <h3>Baltijas ceļojuma maršruts</h3>
-          <p>16 dienu ceļojuma plānošanas materiāls ar maršrutu, pieturām un praktisku informāciju.</p>
-        </a>
-
-        <a class="card project-card" href="CV_Krisjanis_Bredikis_English.docx" download>
-          <div class="project-top">
-            <span class="tag">CV · English</span>
-            <span class="arrow" aria-hidden="true">↓</span>
-          </div>
-          <h3>Krišjāņa Brēdiķa profesionālais CV</h3>
-          <p>Lejupielādējama detalizēta pieredzes, izglītības un prasmju versija angļu valodā.</p>
-        </a>
-
-        <a class="card project-card" href="Motivation_letter_Krišjānis_Brēdiķis.docx" download>
-          <div class="project-top">
-            <span class="tag">Motivācijas vēstule</span>
-            <span class="arrow" aria-hidden="true">↓</span>
-          </div>
-          <h3>Pieteikuma dokumenti</h3>
-          <p>Motivācijas vēstule un citi dokumenti profesionālai sadarbībai un turpmākajam profesionālajam attīstības ceļam.</p>
-        </a>
-      </div>
-    </section>
-
-    <section id="kontakti" class="reveal">
-      <div class="contact">
-        <div>
-          <h2>Sāksim sarunu.</h2>
-          <p>Atvērts darba piedāvājumiem, sadarbībai un jauniem IT izaicinājumiem.</p>
+        <!-- Gudro vecāku skola -->
+        <div class="karte">
+            <div class="karte-galvene">
+                </div>
+                <h3>Gudro vecāku skolā sniegs padomus:</h3>
+            </div>
+            <li>Kā mazināt pusaudžu sociālo trauksmi.</li>
+            <li>Kā palīdzēt pusaudžiem.</li>
         </div>
-        <a class="button primary" href="mailto:sauluberniba@gmail.com">Rakstīt e-pastu <span aria-hidden="true">↗</span></a>
-      </div>
-    </section>
-  </main>
 
-  <footer class="shell">
-    <span>© <span id="year"></span> Krišjānis Brēdiķis</span>
-    <div>
-      <a href="https://github.com/krisjanisbredikis" target="_blank" rel="noreferrer">GitHub</a>
-      &nbsp;·&nbsp;
-      <a href="https://www.instagram.com/krisjanisbredikis/" target="_blank" rel="noreferrer">Instagram</a>
+       <!-- 2. karte ZOC vakcinācijas centrs-->
+        <div class="karte">
+            <div class="karte-galvene">
+                <div class="ikona-bloks">
+        
+                </div>
+            </div>
+            <p>Vakcinācijas centrs ZOC beidz savu darbu</p>
+        </div>
+
+        <!-- 3. karte: Meža fakultāte -->
+        <div class="karte">
+            <div class="karte-galvene">
+                <div class="ikona-bloks">
+        
+                </div>
+            </div>
+            <p>Lai stiprinātu sadarbību, Jelgavas skolu vadība iepazīst meža fakultāti</p>
+        </div>
+
+        <!-- 4. karte: Jelgavas skvoša klubs -->
+        <div class="karte">
+            <div class="karte-galvene">
+               
+                </div>
+            </div>
+            <p>Jelgavas skvoša klubs ar pašvaldības iestādes "Sporta servisa centrs" atbalstu īsteno skvoša pieejamības un popularizēšanas projektu "Iepazīsti skvošu", kura dalībniekiem daļēji tiek segta maksa par skvoša korta īri.</p>
+        </div>
+
+        <!-- 5. karte: Pašvaldības vakances -->
+        <div class="karte">
+            <div class="karte-galvene">
+                <div class="ikona-bloks">
+                
+                </div>
+                <h3></h3>
+            </div>
+            <p>Jaunākās vakances: Pašvaldība piedāvā darbu galvenā grāmatveža vietniekam</p>
+
+        </div>
+
+        <!-- 6. karte: Junda -->
+        <div class="karte">
+            <div class="karte-galvene">
+                <div class="ikona-bloks">
+                
+                </div>
+            </div>
+            <p>"Satiec savu meistaru", arī šogad jaunrades namā "Junda"</p>
+        </div>
+
+        <!-- 7. karte: Gudro vecāku skola 2 -->
+        <div class="karte">
+            <div class="karte-galvene">
+                
+                </div>
+                <p>Gudro vecāku skolā sniegs padomus, kā mazināt pusaudžu trauksmi</p>
+            </div>
+        </div>
+
+        <!-- 8. karte: Pārmaiņu akadēmija -->
+        <div class="karte">
+            <div class="karte-galvene">
+                
+                </div>
+                <h3>Sociālās uzņēmējdarbības organizācijas var pieteikties bezmaksas "Pārmaiņu akadēmijai"</h3>
+                    <li>1. Kas var pieteikties</li>
+                    <li>2. Mācības no aprīļa līdz septembrim</li>
+                    <li>3. Papildus ieguvumi</li>
+            </div>
+            <p>Tehniskie sporta veidi.</p>
+        </div>
+
     </div>
-  </footer>
+</main>
+<h1>KONTAKTI</h1>
+<p>Lielā iela 11, Jelgava, LV-3001
+    63005522, 63005537
+    pasts@jelgava.lv
+    Piesakies apmeklējumam
+</p>
+<!-- ======= FOOTER ======= -->
+<footer>
+    <p>Darbu izstrādāja: Krišjānis Brēdiķis 1. kurss 1. grupa</p>
+</footer>
 
-  <script>
-    document.getElementById("year").textContent = new Date().getFullYear();
-
-    const items = document.querySelectorAll(".reveal");
-    if ("IntersectionObserver" in window) {
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
-            observer.unobserve(entry.target);
-          }
-        });
-      }, { threshold: 0.12 });
-      items.forEach((item) => observer.observe(item));
-    } else {
-      items.forEach((item) => item.classList.add("visible"));
-    }
-  </script>
 </body>
 </html>

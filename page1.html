@@ -1,0 +1,108 @@
+<section id="about">
+  <h1>Krišjānis Brēdiķis</h1>
+  <h3>Junior IT Specialist / System Administrator</h3>
+
+  <p>
+    Mērķtiecīgs un tehnoloģijām orientēts IT speciālists ar praktisku pieredzi 
+    tīmekļa risinājumu izstrādē, datubāzu pārvaldībā un IT infrastruktūras pamatos. 
+    Spēju ātri analizēt problēmas un ieviest efektīvus tehniskos risinājumus.
+  </p>
+
+  <a href="/cv.pdf" target="_blank">📄 View and Download CV</a>
+</section>
+<section id="experience">
+  <h2>Darba pieredze</h2>
+
+  <h3>Valdes loceklis — Jelgavas apkaimes biedrība “Valdeka”</h3>
+  <p><em>Datums: [ievadīt]</em></p>
+
+  <ul>
+    <li>Projektu koordinēšana un iniciatīvu vadība</li>
+    <li>Stratēģisku lēmumu pieņemšana</li>
+    <li>Komunikācija ar pašvaldību un partneriem</li>
+    <li>Komandas darba organizēšana</li>
+  </ul>
+
+  <h3>IT projekti</h3>
+  <ul>
+    <li>Tīmekļa lietojumprogrammu izstrāde (PHP, SQL)</li>
+    <li>Datubāzu projektēšana un integrācija</li>
+    <li>Failu sistēmu izstrāde</li>
+  </ul>
+</section>
+<section id="education">
+  <h2>Izglītība</h2>
+
+  <p>
+    Informācijas un komunikācijas tehnoloģijas (IKT)<br>
+    Specializācija: datoru sistēmas, datortīkli un IT infrastruktūra
+  </p>
+
+  <ul>
+    <li>Programmēšana (PHP, SQL)</li>
+    <li>Datortīkli un konfigurācija</li>
+    <li>IT sistēmu izstrāde</li>
+  </ul>
+</section>
+<section id="skills">
+  <h2>Digitālās prasmes</h2>
+
+  <p>
+    PHP, SQL, datubāzu pārvaldība, tīmekļa izstrāde, Git, VirtualBox, 
+    TCP/IP, sistēmu konfigurācija, IT infrastruktūra, troubleshooting
+  </p>
+</section>
+<section id="languages">
+  <h2>Valodu prasmes</h2>
+
+  <ul>
+    <li>Latviešu — dzimtā</li>
+    <li>Angļu — B2</li>
+    <li>Krievu — B1</li>
+  </ul>
+</section>
+<section id="interests">
+  <h2>Hobiji un intereses</h2>
+
+  <ul>
+    <li>Informācijas tehnoloģijas un programmēšana</li>
+    <li>3D vizualizācija (Blender)</li>
+    <li>Fotogrāfija un video</li>
+    <li>Ceļošana un vēsture</li>
+    <li>Sabiedriskā darbība</li>
+  </ul>
+</section>
+<section id="contact">
+  <h2>Kontakti</h2>
+
+  <p>Email: tavs@email.com</p>
+  <p>Telefons: +371 XXXXXXXX</p>
+
+  <p>
+    Pieejams sadarbībai, praksēm un junior līmeņa IT pozīcijām.
+  </p>
+</section>
+<div id="upload-box">
+  <h2>Upload CV / Motivation Letter</h2>
+
+  <div id="drop-area">
+    <p>Drag & Drop file here or click</p>
+    <input type="file" id="fileInput" hidden>
+  </div>
+
+  <progress id="progressBar" value="0" max="100"></progress>
+</div>
+
+<div id="file-list">
+  <h2>Available Files</h2>
+  <?php
+  $uploads = wp_upload_dir();
+  $files = scandir($uploads['basedir']);
+
+  foreach ($files as $file) {
+      if ($file != '.' && $file != '..') {
+          echo "<p><a href='{$uploads['baseurl']}/$file' target='_blank'>$file</a></p>";
+      }
+  }
+  ?>
+</div>

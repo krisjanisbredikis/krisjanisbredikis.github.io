@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DigitālieFaili.lv - Digitālo Produktu Veikals</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-download"></i>
+                <span>DigitālieFaili</span>
+            </div>
+            <nav>
+                <a href="#produkti">Produkti</a>
+                <a href="#par">Par Mums</a>
+                <a href="#kontakti">Kontakti</a>
+                <a href="admin.php" class="admin-link"><i class="fas fa-user-shield"></i> Admin</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Digitālie Produkti Tavām Vajadzībām</h1>
+            <p>eGrāmatas, kursi, programmatūra, grafika un vēl vairāk</p>
+            <a href="#produkti" class="btn-primary">Apskatīt Produktus</a>
+        </div>
+    </section>
+
+    <!-- Produkti -->
+    <section id="produkti" class="produkti">
+        <div class="container">
+            <h2>Pieejamie Produkti</h2>
+            <div class="produktu-grid" id="produktuGrid">
+                <!-- Produkti tiks ielādēti no PHP -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Par Mums -->
+    <section id="par" class="par">
+        <div class="container">
+            <h2>Par Mums</h2>
+            <p>Mēs piedāvājam kvalitatīvus digitālos produktus par pieejamām cenām. Visi produkti ir pieejami tūlītējai lejupielādei pēc pirkuma.</p>
+            <div class="features">
+                <div class="feature">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Ātra Lejupielāde</h3>
+                    <p>Tūlītēja piekļuve pēc pirkuma</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Drošība</h3>
+                    <p>Aizsargāti un verificēti faili</p>
+                </div>
+                <div class="feature">
+                    <i class="fas fa-headset"></i>
+                    <h3>Atbalsts</h3>
+                    <p>24/7 klientu serviss</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Kontakti -->
+    <section id="kontakti" class="kontakti">
+        <div class="container">
+            <h2>Sazināties ar Mums</h2>
+            <div class="kontaktu-info">
+                <div class="kontakts">
+                    <i class="fas fa-envelope"></i>
+                    <p>info@digitaliefaili.lv</p>
+                </div>
+                <div class="kontakts">
+                    <i class="fas fa-phone"></i>
+                    <p>+371 20 123 456</p>
+                </div>
+                <div class="kontakts">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <p>Rīga, Latvija</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 DigitālieFaili.lv. Visas tiesības aizsargātas.</p>
+        </div>
+    </footer>
+
+    <!-- Modal for Downloads -->
+    <div id="downloadModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Lejupielādēt Produktu</h3>
+            <p id="modalProductName"></p>
+            <p class="modal-price" id="modalPrice"></p>
+            <button id="downloadBtn" class="btn-download">
+                <i class="fas fa-download"></i> Lejupielādēt
+            </button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Jelgavas Apkaimes biedrība • Kopā savai pilsētai</title>
+  <!-- Google Fonts for clean Latvian typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 icons for social and UI elements -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Roboto', sans-serif;
+      background-color: #f7f3ed;
+      color: #2e3b2c;
+      line-height: 1.6;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* header & navigation */
+    .site-header {
+      background: linear-gradient(135deg, #1e3b2a 0%, #2b4f34 100%);
+      color: #fcf9f2;
+      padding: 1.2rem 2rem;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(8px);
+    }
+
+    .header-container {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .logo-icon {
+      font-size: 2.5rem;
+      color: #dbb45c;
+      transition: transform 0.3s ease;
+    }
+
+    .logo-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-weight: 700;
+      font-size: 2rem;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      color: #fefae0;
+    }
+
+    .logo-text span {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 300;
+      font-family: 'Roboto', sans-serif;
+      letter-spacing: 2px;
+      color: #dbb45c;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.2rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      color: #fcf9f2;
+      text-decoration: none;
+      font-weight: 500;
+      font-size: 1.1rem;
+      position: relative;
+      padding: 0.3rem 0;
+      transition: color 0.2s;
+      letter-spacing: 0.4px;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0%;
+      height: 2px;
+      bottom: 0;
+      left: 0;
+      background-color: #dbb45c;
+      transition: width 0.3s ease;
+    }
+
+    .nav-links a:hover {
+      color: #f5e7c6;
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+    }
+
+    .nav-links a.active-link {
+      border-bottom: 2px solid #dbb45c;
+      font-weight: 600;
+    }
+
+    .donate-btn {
+      background-color: #dbb45c;
+      color: #1e3b2a !important;
+      padding: 0.6rem 1.8rem;
+      border-radius: 40px;
+      font-weight: 700;
+      transition: all 0.25s;
+      margin-left: 0.8rem;
+      box-shadow: 0 4px 10px rgba(219, 180, 92, 0.3);
+      text-decoration: none;
+    }
+
+    .donate-btn:hover {
+      background-color: #e9c46a;
+      box-shadow: 0 6px 16px rgba(219, 180, 92, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* Hero section */
+    .hero {
+      background: linear-gradient(rgba(30, 59, 42, 0.7), rgba(46, 70, 44, 0.75)), 
+                  url('https://images.unsplash.com/photo-1598901841147-4f20c95cba48?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D') no-repeat center center/cover;
+      min-height: 70vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      color: white;
+      background-blend-mode: overlay;
+    }
+
+    .hero-content {
+      max-width: 800px;
+      background: rgba(0, 0, 0, 0.25);
+      backdrop-filter: blur(6px);
+      padding: 3rem 2.5rem;
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .hero h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      font-weight: 700;
+      margin-bottom: 1.2rem;
+      text-shadow: 2px 2px 10px rgba(0,0,0,0.6);
+      color: #fefae0;
+    }
+
+    .hero p {
+      font-size: 1.4rem;
+      font-weight: 300;
+      margin-bottom: 2.5rem;
+      line-height: 1.5;
+      color: #f5e7c6;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 1.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-block;
+      background-color: #dbb45c;
+      color: #1e3b2a;
+      padding: 0.9rem 2.3rem;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.1rem;
+      letter-spacing: 0.5px;
+      transition: all 0.3s ease;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #fcf9f2;
+      color: #fcf9f2;
+      box-shadow: none;
+    }
+
+    .btn-outline:hover {
+      background: rgba(255,255,255,0.15);
+      border-color: #dbb45c;
+      color: #dbb45c;
+    }
+
+    .btn:hover {
+      background-color: #e9c46a;
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.2);
+    }
+
+    /* Main sections */
+    .container {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 3rem 2rem;
+    }
+
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 2.8rem;
+      color: #1e3b2a;
+      position: relative;
+    }
+
+    .section-title::after {
+      content: '';
+      display: block;
+      width: 80px;
+      height: 4px;
+      background: #dbb45c;
+      margin: 0.8rem auto 0;
+      border-radius: 2px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2.2rem;
+      margin-top: 1rem;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 2rem 1.8rem;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.04);
+      transition: transform 0.25s ease, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border: 1px solid #e8e0d5;
+    }
+
+    .card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 22px 38px rgba(0, 0, 0, 0.08);
+      border-color: #dbb45c;
+    }
+
+    .card i {
+      font-size: 2.7rem;
+      color: #2b4f34;
+      margin-bottom: 1.5rem;
+      background: #f0efe7;
+      padding: 1rem;
+      border-radius: 18px;
+    }
+
+    .card h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.7rem;
+      margin-bottom: 1rem;
+      color: #1e3b2a;
+    }
+
+    .card p {
+      color: #4a4a4a;
+      margin-bottom: 1.8rem;
+      flex: 1;
+    }
+
+    .card-link {
+      font-weight: 600;
+      color: #1e3b2a;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      border-bottom: 2px solid #dbb45c;
+      padding-bottom: 2px;
+      transition: gap 0.3s;
+    }
+
+    .card-link:hover {
+      gap: 0.8rem;
+      color: #000;
+    }
+
+    /* Events preview */
+    .events-preview {
+      background: #e9dfce;
+      padding: 3rem 2rem;
+      border-radius: 30px;
+      margin: 2rem 0;
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .event-item {
+      background: white;
+      display: flex;
+      align-items: center;
+      gap: 2rem;
+      padding: 1.2rem 2rem;
+      border-radius: 16px;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.03);
+      flex-wrap: wrap;
+    }
+
+    .event-date {
+      background: #1e3b2a;
+      color: #fcf9f2;
+      padding: 0.7rem 1.2rem;
+      border-radius: 14px;
+      text-align: center;
+      font-weight: 700;
+      min-width: 70px;
+    }
+
+    .event-date span {
+      display: block;
+      font-size: 1.8rem;
+      line-height: 1;
+    }
+
+    .event-info {
+      flex: 1;
+    }
+
+    .event-info h4 {
+      font-size: 1.3rem;
+      color: #1e3b2a;
+    }
+
+    .event-link {
+      color: #2b4f34;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      border: 1px solid #2b4f34;
+      padding: 0.5rem 1.5rem;
+      border-radius: 30px;
+      transition: 0.2s;
+    }
+
+    .event-link:hover {
+      background: #2b4f34;
+      color: white;
+    }
+
+    .all-events-link {
+      text-align: center;
+      margin-top: 2rem;
+    }
+
+    /* footer */
+    .site-footer {
+      background: #1e2b1c;
+      color: #e0d7c6;
+      padding: 3rem 2rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-grid {
+      max-width: 1300px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2.5rem;
+    }
+
+    .footer-col h4 {
+      font-family: 'Playfair Display', serif;
+      color: #dbb45c;
+      font-size: 1.4rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .footer-col ul {
+      list-style: none;
+    }
+
+    .footer-col ul li {
+      margin-bottom: 0.7rem;
+    }
+
+    .footer-col ul li a {
+      color: #cfc5af;
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col ul li a:hover {
+      color: #f5e7c6;
+      text-decoration: underline;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.2rem;
+      margin-top: 0.5rem;
+    }
+
+    .social-icons a {
+      color: #e0d7c6;
+      font-size: 1.6rem;
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .social-icons a:hover {
+      color: #dbb45c;
+      transform: translateY(-4px);
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 2.5rem;
+      font-size: 0.9rem;
+      color: #b8af9a;
+      border-top: 1px solid #3a4a35;
+      padding-top: 1.5rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 850px) {
+      .header-container {
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .nav-links {
+        gap: 1.2rem;
+        justify-content: center;
+      }
+      .hero h2 {
+        font-size: 2.4rem;
+      }
+    }
+
+    @media (max-width: 550px) {
+      .hero {
+        min-height: 60vh;
+      }
+      .nav-links a {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-container">
+      <div class="logo-area">
+        <i class="fas fa-tree logo-icon"></i>
+        <div class="logo-text">
+          <h1>Jelgavas Apkaimes</h1>
+          <span>Biedrība</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a href="index.html" class="active-link">Sākums</a>
+        <a href="par-mums.html">Par mums</a>
+        <a href="aktualitates.html">Aktualitātes</a>
+        <a href="pasakumi.html">Pasākumi</a>
+        <a href="galerija.html">Galerija</a>
+        <a href="kontakti.html">Kontakti</a>
+        <a href="atbalsts.html" class="donate-btn"><i class="fas fa-heart" style="margin-right: 6px;"></i>Atbalstīt</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero section -->
+    <section class="hero">
+      <div class="hero-content">
+        <h2>Kopā veidojam dzīvīgu Jelgavu</h2>
+        <p>Apvienojam kaimiņus, rīkojam talkas, svinam svētkus un rūpējamies par apkaimi.</p>
+        <div class="hero-buttons">
+          <a href="par-mums.html" class="btn">Uzzināt vairāk</a>
+          <a href="pasakumi.html" class="btn btn-outline">Tuvākie pasākumi</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- About / services cards -->
+    <div class="container">
+      <h2 class="section-title">Ko mēs darām</h2>
+      <div class="info-grid">
+        <div class="card">
+          <i class="fas fa-users"></i>
+          <h3>Kopienas saliedēšana</h3>
+          <p>Organizējam kaimiņu vakarus, radošās darbnīcas un sporta aktivitātes visām paaudzēm.</p>
+          <a href="par-mums.html" class="card-link">Lasīt vairāk <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card">
+          <i class="fas fa-leaf"></i>
+          <h3>Apkārtnes labiekārtošana</h3>
+          <p>Rīkojam talkas, stādām kokus, atjaunojam soliņus un veidojam zaļās zonas.</p>
+          <a href="aktualitates.html" class="card-link">Jaunākie projekti <i class="fas fa-arrow-right"></i></a>
+        </div>
+        <div class="card">
+          <i class="fas fa-calendar-alt"></i>
+          <h3>Pasākumi un tradīcijas</h3>
+          <p>Gadskārtu svētki, koncerti un izstādes, kas atspoguļo Jelgavas apkaimju garu.</p>
+          <a href="pasakumi.html" class="card-link">Skatīt kalendāru <i class="fas fa-arrow-right"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Events preview dynamically styled -->
+    <div class="container">
+      <div class="events-preview">
+        <h2 class="section-title" style="margin-top: 0;">Gaidāmie notikumi</h2>
+        <div class="event-list">
+          <div class="event-item">
+            <div class="event-date">
+              <span>24.</span> jūn.
+            </div>
+            <div class="event-info">
+              <h4>Jāņu ielīgošana Pasta salā</h4>
+              <p>Uguns rituāls, vainagu pīšana un kopīga dziedāšana.</p>
+            </div>
+            <a href="pasakumi.html" class="event-link">Detalizēti</a>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <span>09.</span> jūl.
+            </div>
+            <div class="event-info">
+              <h4>Apkaimes talka “Zaļā Jelgava”</h4>
+              <p>Lielupes krasta sakopšana un puķu stādīšana.</p>
+            </div>
+            <a href="pasakumi.html" class="event-link">Pieteikties</a>
+          </div>
+          <div class="event-item">
+            <div class="event-date">
+              <span>20.</span> aug.
+            </div>
+            <div class="event-info">
+              <h4>Kaimiņu radošais gadatirgus</h4>
+              <p>Amatnieku stendi, mūzika un bērnu darbnīcas.</p>
+            </div>
+            <a href="pasakumi.html" class="event-link">Uzzināt vairāk</a>
+          </div>
+        </div>
+        <div class="all-events-link">
+          <a href="pasakumi.html" class="btn" style="background:#1e3b2a; color:#fcf9f2;">Visi pasākumi <i class="fas fa-long-arrow-alt-right"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Gallery / quick link section -->
+    <div class="container" style="text-align: center;">
+      <h2 class="section-title">Ieskaties mūsu darbos</h2>
+      <p style="max-width: 600px; margin: 0 auto 2.5rem; color: #3e4e3a;">Foto mirkļi no talkām, svētkiem un ikdienas rosības.</p>
+      <a href="galerija.html" class="btn btn-outline" style="color:#1e3b2a; border-color:#1e3b2a;">Apmeklēt galeriju <i class="fas fa-images"></i></a>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Jelgavas Apkaimes biedrība</h4>
+        <p>Veidojam siltāku un zaļāku pilsētvidi kopā ar iedzīvotājiem.</p>
+        <div class="social-icons">
+          <a href="#" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+          <a href="#" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+          <a href="#" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+          <a href="mailto:info@jelgavasapkaimes.lv"><i class="fas fa-envelope"></i></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Ātrās saites</h4>
+        <ul>
+          <li><a href="par-mums.html">Par mums</a></li>
+          <li><a href="aktualitates.html">Aktualitātes</a></li>
+          <li><a href="pasakumi.html">Pasākumi</a></li>
+          <li><a href="galerija.html">Galerija</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Iesaisties</h4>
+        <ul>
+          <li><a href="kontakti.html">Kļūsti par biedru</a></li>
+          <li><a href="atbalsts.html">Ziedo mērķim</a></li>
+          <li><a href="aktualitates.html">Brīvprātīgo darbs</a></li>
+          <li><a href="kontakti.html">Sazinies ar mums</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Kontakti</h4>
+        <p><i class="fas fa-map-marker-alt"></i> Lielā iela 13, Jelgava, LV-3001</p>
+        <p><i class="fas fa-phone-alt"></i> +371 26 123 456</p>
+        <p><i class="fas fa-envelope"></i> info@jelgavasapkaimes.lv</p>
+      </div>
+    </div>
+    <div class="copyright">
+      &copy; 2025 Jelgavas Apkaimes biedrība. Visas tiesības aizsargātas.
+    </div>
+  </footer>
+</body>
+</html>

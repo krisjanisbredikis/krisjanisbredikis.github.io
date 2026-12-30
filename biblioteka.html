@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mana HTML bibliotēka</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f3f6f4;color:#222;line-height:1.5}
+header{background:#1f5f3a;color:#fff;padding:36px 20px 28px;text-align:center}
+header h1{font-size:2rem}
+header p{opacity:.85;margin-top:6px}
+#meklet{display:block;width:min(520px,100%);margin:20px auto 0;padding:13px 16px;border:0;border-radius:10px;font:inherit}
+main{max-width:1200px;margin:auto;padding:30px 20px 60px}
+h2{color:#1f5f3a;margin:34px 0 14px;font-size:1.3rem}
+h2 small{color:#777;font-weight:400;font-size:.85rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.k{background:#fff;border-radius:12px;padding:18px;box-shadow:0 3px 12px rgba(0,0,0,.07);display:flex;flex-direction:column;gap:6px;text-decoration:none;color:inherit;border-top:4px solid #3ba55d;transition:transform .15s}
+.k:hover{transform:translateY(-3px)}
+.k b{color:#1f5f3a}
+.k span{font-size:.9rem;color:#555}
+.k code{font-size:.78rem;color:#888;word-break:break-all;margin-top:auto}
+.php{border-top-color:#7a86b8}
+.old{border-top-color:#bbb}
+.tag{align-self:flex-start;font-size:.7rem;font-weight:700;background:#e2efe6;color:#1f5f3a;padding:2px 8px;border-radius:20px}
+.php .tag{background:#e6e9f5;color:#4b5a9c}
+details{margin-top:34px}
+summary{cursor:pointer;color:#1f5f3a;font-weight:700;font-size:1.1rem}
+.nav{display:none;text-align:center;color:#888;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Mana HTML bibliotēka</h1>
+  <p>Visu manu lapu saites vienuviet — <span id="skaits"></span> faili</p>
+  <input id="meklet" type="search" placeholder="Meklēt pēc nosaukuma vai faila…">
+</header>
+<main id="saturs"></main>
+<p class="nav" id="nav">Nekas netika atrasts.</p>
+
+<script>
+// Ja bibliotēka atrodas citā vietā, nomaini tikai šo prefiksu (piem., 'WWW_UZDEVUMI/').
+const BAZE = '';
+
+// [nosaukums, apraksts, ceļš, tags]
+const GRUPAS = [
+  ['Kursa uzdevumi (WWW tehnoloģijas)', [
+    ['3. Tabulas', 'Transporta, šūnu apvienošanas un noformētā tabula', 'table.html'],
+    ['3. Tabulas 2', 'Valodu pase — nepāra/pāra rindas', 'table2.html'],
+    ['3. Labirints', 'Tabulas labirints, Google Fonts, ēnas', 'labirints.html'],
+    ['4. Parallax', 'CSS parallax, fiksēta izvēlne, sociālās ikonas', 'parallax.html'],
+    ['6. Tornis (Flexbox + SCSS)', 'Četru kolonnu izkārtojums, breakpoint 1024 px', 'Uzdevums_6_final/index.html'],
+    ['7. Sadraudzības pilsētas (Grid)', 'CSS Grid, 1024 px un 960 px', 'grid.html'],
+    ['8. Latvijas piens (Bootstrap)', 'Nav, karuselis, akordeons, kartītes, tabula', '8_bootstrap.html'],
+    ['9. JavaScript DOM', 'alert, prompt, fona krāsu maiņa, hover', 'Uzdevums_9/index.html'],
+    ['10. Kalkulators', 'Bootstrap kalkulators + modālais reizrēķins', 'Uzdevums_10/10_uzd.html'],
+    ['11. Mamma\'s Pica', 'Picu kalkulators (radio, checkbox, select)', 'uzdevums_11/index.html'],
+  ]],
+  ['Citi projekti', [
+    ['PD_01 — Jelgava', 'Pilsēta izaugsmei, rombu izvēlne, breakpoint 800 px', 'PD_01_v2/index.html'],
+    ['Valdeka — mājaslapa', 'Apkaimes biedrības sākumlapa ar visām sadaļām', 'Valdeka_final/index.html'],
+    ['Valdeka — pieteikums', 'Pieteikums par iestāšanos biedrībā (Bootstrap)', 'Valdeka_final/signup.html'],
+    ['Baneris 300×250', 'Google Web Designer projekts — mārketings', 'GWD_projekti/banner_300x250/index.html'],
+    ['Expandable 728×90', 'Google Web Designer projekts — LBTU ITF', 'GWD_projekti/banner_expandable_728x90/index.html'],
+  ]],
+  ['PHP kalkulatori', [
+    ['Degvielas kalkulators', 'Izmaksas, nepieciešamie litri, piepildīšanās reizes', 'PHP_kalkulatori/degviela.php', 'PHP'],
+    ['Attālumu kalkulators', 'Vairāku punktu attālumi un to summa', 'PHP_kalkulatori/attalumi.php', 'PHP'],
+  ], 'Darbojas tikai ar PHP serveri (piem., XAMPP vai <code>php -S localhost:8000</code>), ne atverot failu tieši.'],
+];
+const ARHIVS = [
+  ['Tornis — 1. versija', 'Uzdevums_6/index.html'], ['Tornis — 2. versija', 'Uzdevums_6_v2/index.html'],
+  ['Tornis — veca versija (saknē)', 'index.html'], ['Tornis — tornis.html', 'tornis.html'],
+  ['Grid — veca versija', 'Uzdevums_7/index.html'], ['Bootstrap — veca versija', 'Uzdevums_8/index.html'],
+  ['PD_01 — 1. versija', 'PD_01/index.html'], ['Valdeka — pirmā versija', 'Valdeka/index.html'],
+  ['Baneris 300×250 (GWD_baneri)', 'GWD_baneri/banner_300x250.html'], ['Expandable (GWD_baneri)', 'GWD_baneri/banner_expandable_728x90.html'],
+  ['Baneris 300×250 (Google_Web_Designer)', 'Google_Web_Designer/banner_300x250.html'], ['Expandable (Google_Web_Designer)', 'Google_Web_Designer/banner_expandable_728x90.html'],
+  ['Baneris 300×250 (baneri)', 'baneri/banner_300x250.html'], ['Expandable (baneri)', 'baneri/banner_expandable_728x90.html'],
+  ['Baneris 300×250 (saknē)', 'banner_300x250.html'], ['Expandable (saknē)', 'banner_expandable_728x90.html'],
+];
+
+const kartite = (t, d, p, tag, old) =>
+  `<a class="k ${tag === 'PHP' ? 'php' : ''} ${old ? 'old' : ''}" href="${BAZE + p}" target="_blank" rel="noopener" data-q="${(t + ' ' + d + ' ' + p).toLowerCase()}">
+     ${tag ? `<span class="tag">${tag}</span>` : ''}<b>${t}</b>${d ? `<span>${d}</span>` : ''}<code>${p}</code></a>`;
+
+let kopa = 0, html = '';
+GRUPAS.forEach(([nos, lst, piez]) => {
+  kopa += lst.length;
+  html += `<section class="g"><h2>${nos} <small>(${lst.length})</small></h2>${piez ? `<p style="color:#666;font-size:.9rem;margin-bottom:12px">${piez}</p>` : ''}
+    <div class="grid">${lst.map(x => kartite(x[0], x[1], x[2], x[3])).join('')}</div></section>`;
+});
+kopa += ARHIVS.length;
+html += `<details class="g" id="arh"><summary>🗂 Vecākas versijas un arhīvs (${ARHIVS.length})</summary>
+  <div class="grid" style="margin-top:14px">${ARHIVS.map(x => kartite(x[0], '', x[1], '', true)).join('')}</div></details>`;
+
+document.getElementById('saturs').innerHTML = html;
+document.getElementById('skaits').textContent = kopa;
+
+// Meklēšana
+document.getElementById('meklet').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  let redz = 0;
+  document.querySelectorAll('.k').forEach(k => { const ok = !q || k.dataset.q.includes(q); k.style.display = ok ? '' : 'none'; if (ok) redz++; });
+  document.querySelectorAll('.g').forEach(g => {
+    const ir = [...g.querySelectorAll('.k')].some(k => k.style.display !== 'none');
+    g.style.display = ir ? '' : 'none';
+  });
+  if (q) document.getElementById('arh').open = true;
+  document.getElementById('nav').style.display = redz ? 'none' : 'block';
+});
+</script>
+</body>
+</html>

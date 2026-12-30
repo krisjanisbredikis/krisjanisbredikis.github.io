@@ -1,0 +1,166 @@
+body {
+    font-family: Arial, sans-serif;
+}
+
+/* Virsraksts H1 */
+h1 {
+    background-color: #1a237e;
+    color: white;
+    text-align: center;
+    font-style: italic;
+    font-weight: bold;
+    letter-spacing: 3px;
+    font-size: 30px;
+}
+
+/* H2 virsraksti */
+h2 {
+    text-align: center;
+    color: #1a237e;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+/* Saite */
+p a {
+    color: #1a237e;
+}
+
+/* ===========================
+   1. TABULA - Transports
+   =========================== */
+.t1 {
+    width: 800px;
+    border: 1px solid black;
+    border-collapse: collapse;
+}
+
+.t1 th,
+.t1 td {
+    border: 1px solid black;
+    vertical-align: top;
+}
+
+.t1 th {
+    background-color: #1a237e;
+    color: white;
+    text-align: left;
+}
+
+.t1 .kol1 { width: 200px; }
+.t1 .kol2 { width: 200px; }
+.t1 .kol3 { width: 100px; }
+.t1 .kol4 { width: 300px; }
+
+/* ===========================
+   2. TABULA - Šūnu apvienošana
+   =========================== */
+.t2 {
+    width: 60%;
+    border-collapse: collapse;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.t2 td {
+    border: 2px dashed #4472c4;
+}
+
+.t2 .kol25 { width: 25%; }
+
+.h70 {
+    height: 70px;
+}
+
+/* ===========================
+   3. TABULA - Noformēta tabula
+   =========================== */
+.t3 {
+    width: 50%;
+    border-collapse: collapse;
+    margin: 0 auto;
+}
+
+.t3 td {
+    border: 1px solid #1a237e;
+    vertical-align: top;
+    font-size: 11px;
+}
+
+.t3 .kol25 { width: 25%; }
+
+.t3 .zila {
+    background-color: #1a237e;
+    color: white;
+    font-weight: bold;
+    text-align: center;
+    font-size: 12px;
+    vertical-align: middle;
+}
+/* Noklusējuma fonts visai lapai */
+/* Ārējā atkāpe - 20px augšā/apakšā, 40px sānos */
+
+/* Tumšzils fons */
+/* Balti burti */
+/* Centrēts */
+/* Iekšējā atkāpe ap tekstu */
+/* Slīpraksts */
+/* Treknraksts */
+/* Burtu atstarpes */
+/* Burtu izmērs */
+
+/* Centrēts */
+/* Tumšzila krāsa */
+/* Treknraksts */
+/* Burtu izmērs */
+
+/* Saites krāsa atbilst virsrakstu krāsai */
+
+/* ===========================
+   1. TABULA - Transports
+   =========================== */
+/* Fiksēts platums pēc uzdevuma prasības */
+/* 1px melna apmale visai tabulai */
+/* Šūnu apmales saplūst kopā (nav dubultas) */
+/* Tabula centrēta lapā horizontāli */
+
+/* 1px melna apmale katrai šūnai */
+/* Iekšējā atkāpe šūnā */
+/* Teksts šūnā pie augšas */
+
+/* Tumšzils fons galvenes šūnām */
+/* Balti burti galvenē */
+/* Teksts kreisajā malā */
+
+/* Kolonnu platumi pēc uzdevuma: 200 + 200 + 100 + 300 = 800px */
+/* Atlikušais platums */
+
+/* ===========================
+   2. TABULA - Šūnu apvienošana
+   =========================== */
+/* 60% no ekrāna platuma */
+/* Centrēta lapā */
+/* Teksts šūnās centrēts */
+
+/* 2px pārtraukta (dashed) zila apmale tikai šūnām */
+
+/* Visas 4 kolonnas vienāda platuma (25% katrai) */
+
+/* Fiksēts augstums 2., 4., 5. rindai */
+
+/* ===========================
+   3. TABULA - Noformēta tabula
+   =========================== */
+/* 50% no ekrāna platuma */
+/* Zilās šūnas saplūst bez baltām atstarpēm */
+/* Centrēta lapā */
+
+/* Tumšzila apmale šūnām */
+
+/* 4 vienādas kolonnas */
+
+/* Tumšzils fons zilajām galvenes šūnām */
+/* Balti burti */
+/* Iekšējā atkāpe virs teksta (pēc uzdevuma) */
+/* Iekšējā atkāpe zem teksta (pēc uzdevuma) */
+/* Teksts vertikāli centrēts */

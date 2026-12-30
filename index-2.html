@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Answer Finder — paste a question, get the answer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,900&family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe3;
+    --paper-2:#ece5d4;
+    --ink:#171512;
+    --ink-soft:#4b463d;
+    --line:#d8cfba;
+    --mark:#d6f24a;        /* highlighter */
+    --mark-deep:#b9d300;
+    --blue:#1f4fd1;        /* sources / links */
+    --rust:#c0492b;        /* errors */
+    --card:#fbf8f0;
+    --shadow:0 1px 0 #fff inset, 0 18px 40px -24px rgba(23,21,18,.45);
+    --serif:"Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+    --sans:"Hanken Grotesk", ui-sans-serif, -apple-system, Segoe UI, Helvetica, Arial, sans-serif;
+    --mono:"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(120% 80% at 100% 0%, rgba(214,242,74,.18), transparent 55%),
+      radial-gradient(80% 60% at 0% 100%, rgba(31,79,209,.06), transparent 60%),
+      var(--paper);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:16px;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    padding:28px 18px 64px;
+    position:relative;
+  }
+  /* faint grain */
+  body::before{
+    content:""; position:fixed; inset:0; pointer-events:none; opacity:.05; z-index:0;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+  .wrap{max-width:760px;margin:0 auto;position:relative;z-index:1}
+
+  /* ---------- masthead ---------- */
+  header{margin-bottom:26px; opacity:0; transform:translateY(8px); animation:rise .6s .02s forwards}
+  .kicker{
+    font-family:var(--mono); font-size:11px; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--ink-soft); display:flex; gap:10px; align-items:center; margin-bottom:10px;
+  }
+  .kicker .dot{width:7px;height:7px;border-radius:50%;background:var(--mark-deep)}
+  h1{
+    font-family:var(--serif); font-weight:900; font-size:clamp(40px,9vw,72px);
+    line-height:.92; letter-spacing:-.02em; margin:0 0 14px;
+  }
+  h1 .mark{
+    background:linear-gradient(180deg,transparent 58%, var(--mark) 58%, var(--mark) 92%, transparent 92%);
+    padding:0 .06em; box-decoration-break:clone; -webkit-box-decoration-break:clone;
+  }
+  .sub{font-size:17px;max-width:48ch;color:var(--ink-soft)}
+  .sub b{color:var(--ink);font-weight:600}
+
+  /* ---------- cards ---------- */
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); padding:18px; margin-top:18px;
+    opacity:0; transform:translateY(10px); animation:rise .6s forwards;
+  }
+  .card.c1{animation-delay:.10s}
+  .card.c2{animation-delay:.18s}
+  .card.c3{animation-delay:.26s}
+  .step{
+    font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink-soft); display:flex; align-items:center; gap:9px; margin-bottom:12px;
+  }
+  .step .num{
+    width:22px;height:22px;border-radius:6px;display:grid;place-items:center;
+    background:var(--ink); color:var(--paper); font-weight:600; font-size:12px; letter-spacing:0;
+  }
+
+  /* ---------- dropzone ---------- */
+  .drop{
+    border:2px dashed var(--line); border-radius:12px; background:var(--paper-2);
+    padding:26px 18px; text-align:center; cursor:pointer; transition:.18s;
+    color:var(--ink-soft);
+  }
+  .drop:hover{border-color:var(--mark-deep); background:#f1ecdd}
+  .drop.over{border-color:var(--mark-deep); background:#eef0d6; transform:scale(1.005)}
+  .drop strong{color:var(--ink); font-weight:600}
+  .drop .big{font-family:var(--serif); font-size:21px; color:var(--ink); display:block; margin-bottom:6px; font-weight:600}
+  .drop kbd{
+    font-family:var(--mono); font-size:12px; background:var(--card); border:1px solid var(--line);
+    border-bottom-width:2px; border-radius:5px; padding:1px 6px; color:var(--ink);
+  }
+  .preview{margin-top:14px; display:none}
+  .preview.show{display:block}
+  .preview .frame{
+    position:relative; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff;
+  }
+  .preview img{display:block; width:100%; max-height:360px; object-fit:contain; background:#fff}
+  .preview .bar{
+    display:flex; justify-content:space-between; align-items:center; gap:10px;
+    padding:8px 10px; border-top:1px solid var(--line); background:var(--paper-2);
+    font-family:var(--mono); font-size:12px; color:var(--ink-soft);
+  }
+
+  textarea{
+    width:100%; min-height:92px; resize:vertical; margin-top:0;
+    font-family:var(--mono); font-size:14px; line-height:1.55; color:var(--ink);
+    background:var(--paper-2); border:1px solid var(--line); border-radius:10px; padding:12px 13px;
+  }
+  textarea:focus{outline:none; border-color:var(--mark-deep); box-shadow:0 0 0 3px rgba(185,211,0,.25)}
+  label.fld{display:block; font-size:13px; font-weight:600; color:var(--ink-soft); margin:12px 0 6px}
+
+  /* ---------- engine picker ---------- */
+  .engines{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .engine{
+    border:1px solid var(--line); border-radius:11px; background:var(--paper-2);
+    padding:11px 12px; cursor:pointer; transition:.15s; text-align:left;
+  }
+  .engine:hover{border-color:var(--ink-soft)}
+  .engine.active{border-color:var(--ink); background:var(--card); box-shadow:0 0 0 2px var(--mark) inset}
+  .engine .t{font-weight:700; font-size:14px; display:flex; align-items:center; gap:7px}
+  .engine .d{font-size:11.5px; color:var(--ink-soft); margin-top:3px; line-height:1.35}
+  .engine .free{font-family:var(--mono); font-size:9.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--mark-deep); font-weight:600}
+
+  .panel{display:none; margin-top:14px; padding-top:14px; border-top:1px dashed var(--line)}
+  .panel.show{display:block}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+  @media(max-width:560px){ .engines{grid-template-columns:1fr} .row{grid-template-columns:1fr} }
+  input[type=text],input[type=password]{
+    width:100%; font-family:var(--mono); font-size:13px; color:var(--ink);
+    background:var(--paper-2); border:1px solid var(--line); border-radius:9px; padding:10px 11px;
+  }
+  input:focus{outline:none; border-color:var(--mark-deep); box-shadow:0 0 0 3px rgba(185,211,0,.25)}
+  .hint{font-size:12px; color:var(--ink-soft); margin-top:8px; line-height:1.45}
+  .hint code{font-family:var(--mono); background:var(--paper-2); padding:1px 5px; border-radius:4px; border:1px solid var(--line)}
+  .check{display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); margin-top:10px; cursor:pointer; user-select:none}
+  .check input{width:16px;height:16px;accent-color:var(--mark-deep)}
+
+  /* ---------- buttons ---------- */
+  .actions{display:flex; gap:10px; align-items:center; margin-top:16px; flex-wrap:wrap}
+  button.btn{
+    font-family:var(--sans); font-weight:700; font-size:15px; cursor:pointer;
+    border:1px solid var(--ink); border-radius:10px; padding:11px 18px; transition:.15s;
+    display:inline-flex; align-items:center; gap:8px;
+  }
+  button.btn:disabled{opacity:.45; cursor:not-allowed}
+  .btn.primary{background:var(--mark); color:var(--ink); border-color:var(--mark-deep)}
+  .btn.primary:hover:not(:disabled){background:var(--mark-deep)}
+  .btn.ghost{background:transparent; color:var(--ink)}
+  .btn.ghost:hover:not(:disabled){background:var(--paper-2)}
+  .btn.small{padding:7px 12px; font-size:13px; border-radius:8px}
+
+  .progress{height:6px; border-radius:99px; background:var(--paper-2); border:1px solid var(--line); overflow:hidden; margin-top:12px; display:none}
+  .progress.show{display:block}
+  .progress > i{display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--mark),var(--mark-deep)); transition:width .25s}
+  .progress-label{font-family:var(--mono); font-size:11px; color:var(--ink-soft); margin-top:6px; display:none}
+  .progress-label.show{display:block}
+
+  /* ---------- answer ---------- */
+  #answerCard{display:none}
+  #answerCard.show{display:block}
+  .ans-head{font-family:var(--mono); font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:10px; display:flex; justify-content:space-between; align-items:center}
+  .answer{font-size:16.5px; line-height:1.65}
+  .answer .lead{
+    font-family:var(--serif); font-size:clamp(20px,4.5vw,26px); font-weight:600; line-height:1.3; margin:0 0 12px;
+  }
+  .answer .lead .mark{
+    background:linear-gradient(180deg,transparent 60%, var(--mark) 60%, var(--mark) 94%, transparent 94%);
+    padding:0 .05em;
+  }
+  .answer strong{font-weight:700}
+  .answer code{font-family:var(--mono); font-size:.9em; background:var(--paper-2); padding:1px 5px; border-radius:4px; border:1px solid var(--line)}
+  .answer ul{margin:8px 0; padding-left:20px}
+  .answer li{margin:3px 0}
+  .sources{margin-top:16px; padding-top:12px; border-top:1px dashed var(--line)}
+  .sources .lbl{font-family:var(--mono); font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:var(--ink-soft); margin-bottom:6px}
+  .sources a{color:var(--blue); text-decoration:none; font-size:14px; display:block; padding:3px 0; word-break:break-word}
+  .sources a:hover{text-decoration:underline}
+
+  .note{font-size:12.5px; color:var(--ink-soft); margin-top:6px}
+  .err{
+    display:none; margin-top:14px; border:1px solid var(--rust); border-left-width:4px;
+    background:#fbeee9; color:#7a2a17; border-radius:8px; padding:11px 13px; font-size:13.5px; line-height:1.5;
+  }
+  .err.show{display:block}
+  .err b{color:var(--rust)}
+
+  footer{margin-top:34px; text-align:center; font-size:12px; color:var(--ink-soft)}
+  footer a{color:var(--ink-soft)}
+
+  @keyframes rise{to{opacity:1; transform:none}}
+  .spin{animation:spin 1s linear infinite; transform-origin:center}
+  @keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker"><span class="dot"></span> OCR · Web · AI · no usage caps you don't control</div>
+    <h1>Answer&nbsp;<span class="mark">Finder</span></h1>
+    <p class="sub">Paste a screenshot of any question. It reads the text, then finds the <b>most defensible answer</b> using the engine <b>you</b> choose — your own AI, a model on your own machine, or the open web.</p>
+  </header>
+
+  <!-- STEP 1 — image -->
+  <section class="card c1">
+    <div class="step"><span class="num">1</span> Drop the question</div>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Paste, drop, or upload a screenshot">
+      <span class="big">Paste a screenshot</span>
+      Press <kbd>Ctrl</kbd>+<kbd>V</kbd> (or <kbd>⌘</kbd>+<kbd>V</kbd>) anywhere · drag an image here · or <strong>click to upload</strong>
+      <input type="file" id="file" accept="image/*" hidden>
+    </div>
+    <div class="preview" id="preview">
+      <div class="frame">
+        <img id="previewImg" alt="pasted question">
+        <div class="bar">
+          <span id="previewMeta">image ready</span>
+          <button class="btn ghost small" id="clearImg" type="button">remove</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- STEP 2 — read -->
+  <section class="card c2">
+    <div class="step"><span class="num">2</span> Read the text</div>
+    <div class="actions" style="margin-top:0">
+      <button class="btn ghost small" id="ocrBtn" type="button" disabled>↻ Read screenshot (OCR)</button>
+      <span class="note" id="ocrNote">Runs entirely in your browser — free, no limits, no upload.</span>
+    </div>
+    <div class="progress" id="progress"><i id="progressBar"></i></div>
+    <div class="progress-label" id="progressLabel"></div>
+    <label class="fld">Question text <span style="font-weight:400">— edit if OCR misread anything</span></label>
+    <textarea id="qtext" placeholder="The detected question will appear here. You can also just type a question and skip the screenshot."></textarea>
+  </section>
+
+  <!-- STEP 3 — engine + answer -->
+  <section class="card c3">
+    <div class="step"><span class="num">3</span> Pick an engine &amp; answer</div>
+
+    <div class="engines" id="engines">
+      <div class="engine" data-engine="api">
+        <div class="t">🔑 Your AI key</div>
+        <div class="d">OpenAI / Groq / OpenRouter… you control the limits</div>
+      </div>
+      <div class="engine" data-engine="ollama">
+        <div class="t">💻 Local model</div>
+        <div class="free">truly unlimited</div>
+        <div class="d">Ollama on your machine — free, private, offline</div>
+      </div>
+      <div class="engine" data-engine="web">
+        <div class="t">🌐 Open web</div>
+        <div class="free">free · no key</div>
+        <div class="d">Wikipedia lookup — best for facts</div>
+      </div>
+    </div>
+
+    <!-- API panel -->
+    <div class="panel" id="panel-api">
+      <div class="row">
+        <div>
+          <label class="fld">API base URL</label>
+          <input type="text" id="apiBase" placeholder="https://api.openai.com/v1" value="https://api.openai.com/v1">
+        </div>
+        <div>
+          <label class="fld">Model</label>
+          <input type="text" id="apiModel" placeholder="gpt-4o-mini" value="gpt-4o-mini">
+        </div>
+      </div>
+      <label class="fld">API key</label>
+      <input type="password" id="apiKey" placeholder="sk-… (kept only in this browser)" autocomplete="off">
+      <label class="check"><input type="checkbox" id="apiVision"> Send the image to a vision model instead of OCR text (needs a vision-capable model)</label>
+      <div class="hint">
+        Generous <b>free</b> options that need only a key:
+        <br>• Groq → base <code>https://api.groq.com/openai/v1</code>, model <code>llama-3.3-70b-versatile</code>
+        <br>• OpenRouter → base <code>https://openrouter.ai/api/v1</code>, any model ending in <code>:free</code>
+        <br>Your key stays in your browser. For a shared/public site, route through the included <code>api.php</code> so the key stays on the server.
+      </div>
+    </div>
+
+    <!-- Ollama panel -->
+    <div class="panel" id="panel-ollama">
+      <div class="row">
+        <div>
+          <label class="fld">Ollama URL</label>
+          <input type="text" id="ollamaUrl" placeholder="http://localhost:11434" value="http://localhost:11434">
+        </div>
+        <div>
+          <label class="fld">Model</label>
+          <input type="text" id="ollamaModel" placeholder="llama3.2" value="llama3.2">
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="ollamaVision"> Use a vision model (e.g. <code style="font-family:var(--mono)">llava</code>) and send the image directly</label>
+      <div class="hint">
+        Install from <code>ollama.com</code>, then <code>ollama pull llama3.2</code>. This is the genuinely unlimited, no-cost path — it runs on your own computer.
+        <br>For the browser to reach it, start Ollama with <code>OLLAMA_ORIGINS=*</code> (so it accepts requests from this page).
+      </div>
+    </div>
+
+    <!-- Web panel -->
+    <div class="panel" id="panel-web">
+      <div class="hint">
+        No setup, no key, no limits. Pulls summaries straight from Wikipedia — great for definitions, dates, people, and facts, weaker for multi-step reasoning or multiple-choice. For those, use an AI engine above.
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="answerBtn" type="button" disabled>✶ Find the answer</button>
+      <button class="btn ghost small" id="copyBtn" type="button" style="display:none">Copy answer</button>
+    </div>
+    <div class="err" id="err"></div>
+  </section>
+
+  <!-- ANSWER -->
+  <section class="card" id="answerCard">
+    <div class="ans-head"><span id="ansEngineLabel">Answer</span><span id="ansTimer"></span></div>
+    <div class="answer" id="answer"></div>
+    <div class="sources" id="sources" style="display:none">
+      <div class="lbl">Sources</div>
+      <div id="sourceList"></div>
+    </div>
+  </section>
+
+  <footer>
+    Built to run anywhere — drop <code>index.html</code> on any host, open it locally, or pair it with <code>api.php</code>.<br>
+    Nothing here is gated behind a shared free tier: you bring the engine, you set the limits.
+  </footer>
+</div>
+
+<!-- OCR engine (loads at runtime; the app still works for typed questions if it's blocked) -->
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---- tiny persistent store (falls back to memory if storage is unavailable) ----
+  const mem = {};
+  const store = {
+    get(k){ try { const v = localStorage.getItem(k); return v===null ? (k in mem ? mem[k] : null) : v; } catch(e){ return (k in mem)? mem[k] : null; } },
+    set(k,v){ try { localStorage.setItem(k,v); } catch(e){ mem[k]=v; } }
+  };
+
+  const $ = id => document.getElementById(id);
+  const els = {
+    drop:$('drop'), file:$('file'), preview:$('preview'), previewImg:$('previewImg'),
+    previewMeta:$('previewMeta'), clearImg:$('clearImg'),
+    ocrBtn:$('ocrBtn'), ocrNote:$('ocrNote'), progress:$('progress'), progressBar:$('progressBar'),
+    progressLabel:$('progressLabel'), qtext:$('qtext'),
+    engines:$('engines'), answerBtn:$('answerBtn'), copyBtn:$('copyBtn'), err:$('err'),
+    answerCard:$('answerCard'), answer:$('answer'), ansEngineLabel:$('ansEngineLabel'),
+    ansTimer:$('ansTimer'), sources:$('sources'), sourceList:$('sourceList'),
+    apiBase:$('apiBase'), apiModel:$('apiModel'), apiKey:$('apiKey'), apiVision:$('apiVision'),
+    ollamaUrl:$('ollamaUrl'), ollamaModel:$('ollamaModel'), ollamaVision:$('ollamaVision'),
+  };
+
+  let imageDataUrl = null;       // full data: URL of the pasted image
+  let currentEngine = store.get('engine') || 'api';
+
+  // ---------- restore saved settings ----------
+  ['apiBase','apiModel','apiKey','ollamaUrl','ollamaModel'].forEach(k=>{
+    const v = store.get(k); if(v!==null && els[k]) els[k].value = v;
+  });
+  function persist(){
+    els.apiBase&&store.set('apiBase',els.apiBase.value);
+    els.apiModel&&store.set('apiModel',els.apiModel.value);
+    els.apiKey&&store.set('apiKey',els.apiKey.value);
+    els.ollamaUrl&&store.set('ollamaUrl',els.ollamaUrl.value);
+    els.ollamaModel&&store.set('ollamaModel',els.ollamaModel.value);
+    store.set('engine',currentEngine);
+  }
+  ['apiBase','apiModel','apiKey','ollamaUrl','ollamaModel'].forEach(k=>{
+    els[k] && els[k].addEventListener('change', persist);
+  });
+
+  // ---------- engine selection ----------
+  function selectEngine(name){
+    currentEngine = name;
+    [...els.engines.querySelectorAll('.engine')].forEach(e=>{
+      e.classList.toggle('active', e.dataset.engine===name);
+    });
+    ['api','ollama','web'].forEach(n=>{
+      $('panel-'+n).classList.toggle('show', n===name);
+    });
+    persist();
+  }
+  els.engines.addEventListener('click', e=>{
+    const card = e.target.closest('.engine'); if(card) selectEngine(card.dataset.engine);
+  });
+  selectEngine(currentEngine);
+
+  // ---------- image handling ----------
+  function setImage(dataUrl, meta){
+    imageDataUrl = dataUrl;
+    els.previewImg.src = dataUrl;
+    els.previewMeta.textContent = meta || 'image ready';
+    els.preview.classList.add('show');
+    els.ocrBtn.disabled = (typeof Tesseract === 'undefined');
+    refreshAnswerBtn();
+    if(typeof Tesseract === 'undefined'){
+      els.ocrNote.innerHTML = '⚠︎ OCR engine not loaded here. Type the question below, or open/host this file to enable in-browser OCR.';
+    }
+  }
+  function clearImage(){
+    imageDataUrl=null; els.previewImg.src=''; els.preview.classList.remove('show');
+    els.ocrBtn.disabled=true; refreshAnswerBtn();
+  }
+  function fileToImage(file){
+    if(!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = () => setImage(reader.result, `${file.name||'pasted'} · ${(file.size/1024).toFixed(0)} KB`);
+    reader.readAsDataURL(file);
+  }
+
+  els.drop.addEventListener('click', ()=> els.file.click());
+  els.drop.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); els.file.click(); }});
+  els.file.addEventListener('change', e=> fileToImage(e.target.files[0]));
+  els.clearImg.addEventListener('click', clearImage);
+
+  ['dragenter','dragover'].forEach(ev=> els.drop.addEventListener(ev, e=>{
+    e.preventDefault(); els.drop.classList.add('over');
+  }));
+  ['dragleave','drop'].forEach(ev=> els.drop.addEventListener(ev, e=>{
+    e.preventDefault(); els.drop.classList.remove('over');
+  }));
+  els.drop.addEventListener('drop', e=>{
+    const f = e.dataTransfer.files && e.dataTransfer.files[0]; if(f) fileToImage(f);
+  });
+
+  // paste anywhere
+  window.addEventListener('paste', e=>{
+    const items = (e.clipboardData||{}).items || [];
+    for(const it of items){
+      if(it.type && it.type.startsWith('image/')){
+        fileToImage(it.getAsFile());
+        e.preventDefault();
+        return;
+      }
+    }
+  });
+
+  // ---------- OCR ----------
+  els.ocrBtn.addEventListener('click', async ()=>{
+    if(!imageDataUrl || typeof Tesseract === 'undefined') return;
+    hideError();
+    els.ocrBtn.disabled = true;
+    els.progress.classList.add('show'); els.progressLabel.classList.add('show');
+    els.progressBar.style.width='4%'; els.progressLabel.textContent='loading engine…';
+    try{
+      const res = await Tesseract.recognize(imageDataUrl, 'eng', {
+        logger: m => {
+          if(m.status){
+            els.progressLabel.textContent = m.status + (m.progress? ` · ${Math.round(m.progress*100)}%`:'');
+            if(typeof m.progress==='number') els.progressBar.style.width = Math.max(4, m.progress*100)+'%';
+          }
+        }
+      });
+      els.progressBar.style.width='100%';
+      const text = (res && res.data && res.data.text || '').trim();
+      els.qtext.value = text || '';
+      els.progressLabel.textContent = text ? 'done' : 'no text detected — try a clearer image or type it in';
+      refreshAnswerBtn();
+    }catch(err){
+      showError('OCR failed', err.message || String(err));
+      els.progressLabel.textContent='failed';
+    }finally{
+      els.ocrBtn.disabled=false;
+      setTimeout(()=>{ els.progress.classList.remove('show'); }, 900);
+    }
+  });
+
+  // ---------- answer button state ----------
+  els.qtext.addEventListener('input', refreshAnswerBtn);
+  function refreshAnswerBtn(){
+    const haveText = els.qtext.value.trim().length>0;
+    const haveImg = !!imageDataUrl;
+    els.answerBtn.disabled = !(haveText || haveImg);
+  }
+  refreshAnswerBtn();
+
+  // ---------- helpers ----------
+  function showError(title, detail){
+    els.err.innerHTML = `<b>${escapeHtml(title)}.</b> ${escapeHtml(detail||'')}`;
+    els.err.classList.add('show');
+  }
+  function hideError(){ els.err.classList.remove('show'); }
+  function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function b64(dataUrl){ return (dataUrl||'').split(',')[1] || ''; }
+
+  // very small, safe markdown -> html
+  function renderMarkdown(md){
+    let html = escapeHtml(md.trim());
+    html = html.replace(/```([\s\S]*?)```/g,(m,c)=>`<pre style="background:var(--paper-2);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-family:var(--mono);font-size:13px;white-space:pre-wrap">${c.trim()}</pre>`);
+    html = html.replace(/`([^`]+)`/g,'<code>$1</code>');
+    html = html.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+    // bullet lists
+    const lines = html.split(/\n/);
+    let out=[], inList=false;
+    for(const ln of lines){
+      if(/^\s*[-*•]\s+/.test(ln)){
+        if(!inList){out.push('<ul>');inList=true;}
+        out.push('<li>'+ln.replace(/^\s*[-*•]\s+/,'')+'</li>');
+      }else{
+        if(inList){out.push('</ul>');inList=false;}
+        out.push(ln);
+      }
+    }
+    if(inList) out.push('</ul>');
+    return out.join('\n').replace(/\n{2,}/g,'<br><br>').replace(/\n/g,'<br>');
+  }
+
+  const SYSTEM_PROMPT =
+    "You are a meticulous question-answering assistant. The user pasted a screenshot of a question; its text may have been extracted by OCR and can contain small errors. "+
+    "First work out exactly what is being asked. Then give the single most correct, defensible answer. "+
+    "If it is multiple choice, state the correct option first and clearly (e.g. **B) ...**), then one or two sentences of justification. "+
+    "For math or logic, give the final answer first, then the key steps. Keep it concise and confident. If genuinely uncertain, say what the most likely answer is and why.";
+
+  function buildUserText(){
+    const q = els.qtext.value.trim();
+    return q
+      ? "Here is the question (OCR text):\n\n" + q + "\n\nGive the most correct answer."
+      : "A screenshot of a question is attached. Read it and give the most correct answer.";
+  }
+
+  // ---------- answer engines ----------
+  async function answerWithApi(){
+    const base = (els.apiBase.value||'').trim().replace(/\/+$/,'');
+    const model = (els.apiModel.value||'').trim();
+    const key = (els.apiKey.value||'').trim();
+    if(!base) throw new Error('Enter an API base URL.');
+
+    // If the base points at the bundled PHP proxy, use its simple contract (key stays on the server).
+    const isProxy = /\.php(\?|$)/i.test(base);
+    if(isProxy){
+      const body = { question: els.qtext.value.trim() };
+      if(model) body.model = model;
+      if(imageDataUrl) body.image = imageDataUrl;
+      const r = await fetch(base, {
+        method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(body)
+      });
+      if(!r.ok){ throw new Error(`Proxy ${r.status}: ${(await r.text()).slice(0,300)}`); }
+      const data = await r.json();
+      const text = data.answer || (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content);
+      if(!text) throw new Error(data.error || 'The proxy returned no answer.');
+      return { text, sources: [] };
+    }
+
+    if(!model) throw new Error('Enter a model name.');
+    if(!key) throw new Error('Enter your API key.');
+
+    let userContent;
+    if(els.apiVision.checked && imageDataUrl){
+      userContent = [
+        { type:'text', text: buildUserText() },
+        { type:'image_url', image_url:{ url: imageDataUrl } }
+      ];
+    } else {
+      userContent = buildUserText();
+    }
+    const r = await fetch(base + '/chat/completions', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json', 'Authorization':'Bearer '+key },
+      body: JSON.stringify({
+        model, temperature:0.2,
+        messages:[ {role:'system',content:SYSTEM_PROMPT}, {role:'user',content:userContent} ]
+      })
+    });
+    if(!r.ok){ throw new Error(`API ${r.status}: ${(await r.text()).slice(0,300)}`); }
+    const data = await r.json();
+    const text = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+    if(!text) throw new Error('The API returned no answer.');
+    return { text, sources: [] };
+  }
+
+  async function answerWithOllama(){
+    const url = (els.ollamaUrl.value||'').trim().replace(/\/+$/,'');
+    const model = (els.ollamaModel.value||'').trim();
+    if(!url) throw new Error('Enter the Ollama URL.');
+    if(!model) throw new Error('Enter a model name.');
+
+    const userMsg = { role:'user', content: buildUserText() };
+    if(els.ollamaVision.checked && imageDataUrl){ userMsg.images = [ b64(imageDataUrl) ]; }
+
+    const r = await fetch(url + '/api/chat', {
+      method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model, stream:false,
+        messages:[ {role:'system',content:SYSTEM_PROMPT}, userMsg ],
+        options:{ temperature:0.2 }
+      })
+    });
+    if(!r.ok){ throw new Error(`Ollama ${r.status}: ${(await r.text()).slice(0,300)}`); }
+    const data = await r.json();
+    const text = data.message && data.message.content;
+    if(!text) throw new Error('Ollama returned no answer.');
+    return { text, sources: [] };
+  }
+
+  async function answerWithWeb(){
+    const q = els.qtext.value.trim();
+    if(!q) throw new Error('Type or OCR a question first — the web engine needs text.');
+    // clean a query out of the question text
+    const query = q.replace(/\s+/g,' ').replace(/^(what|who|when|where|which|why|how|is|are|define|explain)\b/i,'').replace(/[?.]+$/,'').trim() || q;
+    const sUrl = 'https://en.wikipedia.org/w/api.php?action=opensearch&format=json&origin=*&limit=4&search='+encodeURIComponent(query);
+    const sr = await fetch(sUrl);
+    if(!sr.ok) throw new Error('Wikipedia search failed ('+sr.status+').');
+    const s = await sr.json();
+    const titles = s[1]||[], links = s[3]||[];
+    if(!titles.length) return { text:"No matching Wikipedia article was found. Try rephrasing, or use an AI engine for reasoning-type questions.", sources:[] };
+
+    let summary='';
+    try{
+      const sumUrl = 'https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(titles[0].replace(/ /g,'_'));
+      const sumR = await fetch(sumUrl);
+      if(sumR.ok){ const sum = await sumR.json(); summary = sum.extract || ''; }
+    }catch(e){/* ignore */}
+
+    const text = (summary ? `**${titles[0]}** — ${summary}` : `Top match: **${titles[0]}**.`) +
+      "\n\nThis is a factual lookup. For multiple-choice or reasoning questions, switch to an AI engine above.";
+    const sources = titles.map((t,i)=>({ title:t, url: links[i] })).filter(x=>x.url);
+    return { text, sources };
+  }
+
+  // ---------- run ----------
+  els.answerBtn.addEventListener('click', async ()=>{
+    hideError();
+    els.answerCard.classList.remove('show');
+    els.copyBtn.style.display='none';
+    const original = els.answerBtn.innerHTML;
+    els.answerBtn.disabled = true;
+    els.answerBtn.innerHTML = '<svg class="spin" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.2-8.5" stroke-linecap="round"/></svg> Searching…';
+    const t0 = performance.now();
+    try{
+      let result;
+      if(currentEngine==='api') result = await answerWithApi();
+      else if(currentEngine==='ollama') result = await answerWithOllama();
+      else result = await answerWithWeb();
+
+      // render: make the first line the highlighted "lead"
+      const parts = result.text.trim().split(/\n/);
+      const lead = parts.shift();
+      const rest = parts.join('\n').trim();
+      els.answer.innerHTML =
+        `<p class="lead"><span class="mark">${renderMarkdown(lead).replace(/^<br>|<br>$/g,'')}</span></p>` +
+        (rest ? renderMarkdown(rest) : '');
+
+      // sources
+      if(result.sources && result.sources.length){
+        els.sourceList.innerHTML = result.sources.map(s=>`<a href="${escapeHtml(s.url)}" target="_blank" rel="noopener">↗ ${escapeHtml(s.title)}</a>`).join('');
+        els.sources.style.display='block';
+      } else { els.sources.style.display='none'; }
+
+      const labels = { api:'Answer · your AI key', ollama:'Answer · local model', web:'Answer · open web' };
+      els.ansEngineLabel.textContent = labels[currentEngine];
+      els.ansTimer.textContent = ((performance.now()-t0)/1000).toFixed(1)+'s';
+      els.answerCard.classList.add('show');
+      els.copyBtn.style.display='inline-flex';
+      els.answerCard.scrollIntoView({behavior:'smooth', block:'nearest'});
+    }catch(err){
+      const hint = /Failed to fetch|NetworkError|CORS/i.test(err.message||'')
+        ? ' — this is usually a network/CORS block. If you opened this inside a sandboxed preview, download the file and open it directly, or use the api.php proxy. For Ollama, start it with OLLAMA_ORIGINS=*.'
+        : '';
+      showError('Could not get an answer', (err.message||String(err)) + hint);
+    }finally{
+      els.answerBtn.disabled=false;
+      els.answerBtn.innerHTML = original;
+      refreshAnswerBtn();
+    }
+  });
+
+  // copy
+  els.copyBtn.addEventListener('click', ()=>{
+    const txt = els.answer.innerText;
+    navigator.clipboard && navigator.clipboard.writeText(txt).then(()=>{
+      const o = els.copyBtn.textContent; els.copyBtn.textContent='Copied ✓';
+      setTimeout(()=> els.copyBtn.textContent=o, 1400);
+    });
+  });
+
+  // if OCR engine didn't load, tell the user up front (non-blocking)
+  if(typeof Tesseract === 'undefined'){
+    els.ocrNote.innerHTML = 'In-browser OCR engine not available here — you can still type the question below. (Hosting/opening this file enables OCR.)';
+  }
+})();
+</script>
+</body>
+</html>

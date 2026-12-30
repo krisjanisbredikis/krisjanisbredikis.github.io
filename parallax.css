@@ -1,0 +1,206 @@
+/* ==========================================
+   VISPĀRĪGIE STILI
+   ========================================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    /* Kreisā atkāpe, lai sociālie ikonu bloks nepārklājas ar saturu */
+    margin-left: 60px;
+}
+
+/* ==========================================
+   FIKSĒTĀ NAVIGĀCIJA
+   ========================================== */
+#navigacija {
+    position: fixed;       /* Paliek ekrāna augšā visu laiku */
+    top: 0;
+    left: 60px;            /* Sākas aiz sociālo tīklu bloka */
+    right: 0;
+    z-index: 1000;         /* Atrodas virs visiem citiem elementiem */
+    background-color: #1a237e;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 44px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+}
+
+/* Navigācijas pogas */
+.nav-poga {
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    padding: 8px 22px;
+    margin: 0 4px;
+    border-radius: 0;
+    background-color: #1a237e;
+    border: 1px solid transparent;
+    /* Animācija: visi stili mainās 0.3s laikā */
+    transition: all 0.3s ease;
+    display: inline-block;
+}
+
+/* Hover animācija: poga palielinās, maina krāsu, apakšējie stūri noapaļojas */
+.nav-poga:hover {
+    background-color: #ffffff;
+    color: #1a237e;
+    font-size: 16px;                                   /* Teksts palielinās */
+    transform: scale(1.12);                            /* Poga palielinās */
+    border-radius: 0 0 12px 12px;                      /* Apakšējie stūri noapaļoti */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);        /* Ēna */
+    border-color: #1a237e;
+}
+
+/* ==========================================
+   SOCIĀLO TĪKLU BLOKS (kreisajā pusē, fiksēts)
+   ========================================== */
+#socialie {
+    position: fixed;    /* Paliek uz vietas, lapai ritinot */
+    top: 44px;          /* Sākas zem navigācijas joslas */
+    left: 0;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;  /* Ikonas viena zem otras */
+    width: 50px;
+}
+
+/* Visas ikonas kopīgie stili */
+.soc-ikona {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    font-size: 20px;
+    text-decoration: none;
+    color: #888888;            /* Pelēks noklusējumā */
+    background-color: #cccccc; /* Pelēks fons noklusējumā */
+    /* Animācija: krāsa mainās 0.4s laikā */
+    transition: color 0.4s ease, background-color 0.4s ease, transform 0.3s ease;
+}
+
+/* Uzbraucot uz ikonas - kļūst krāsaina */
+.soc-ikona:hover {
+    color: white;
+    transform: scale(1.15); /* Nedaudz palielinās */
+}
+
+/* Facebook - zila */
+.fb:hover { background-color: #1877f2; }
+
+/* Google+ - sarkana */
+.gp:hover { background-color: #dd4b39; }
+
+/* Twitter - gaiši zila */
+.tw:hover { background-color: #1da1f2; }
+
+/* Pinterest - sarkana */
+.pt:hover { background-color: #e60023; }
+
+/* ==========================================
+   TEKSTA BLOKI (baltie laukumi starp attēliem)
+   ========================================== */
+.teksta-bloks {
+    background-color: #ffffff;
+    padding: 60px 80px;
+    text-align: center;
+    /* Pirmais bloks - jābūt zem fiksētās navigācijas */
+}
+
+.teksta-bloks:first-of-type {
+    padding-top: 100px; /* Papildu atkāpe pirmajam blokam zem nav */
+}
+
+.teksta-bloks h1 {
+    color: #1a237e;
+    font-size: 28px;
+    font-weight: bold;
+    margin-bottom: 16px;
+}
+
+.teksta-bloks p {
+    color: #333333;
+    font-size: 16px;
+    max-width: 700px;
+    margin: 0 auto;
+    line-height: 1.7;
+}
+
+/* ==========================================
+   PARALLAX ATTĒLU BLOKI
+   ========================================== */
+.parallax {
+    min-height: 350px;
+    /* background-attachment: fixed = PARALLAX efekts!
+       Attēls paliek uz vietas, bet saturs ritinās */
+    background-attachment: fixed;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Tumšs pārklājums virs parallax attēla, lai teksts būtu salasāms */
+.parallax::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.40);
+}
+
+/* Teksts virs parallax attēla */
+.parallax-teksts {
+    position: relative; /* Atrodas virs ::before pārklājuma */
+    z-index: 1;
+    text-align: center;
+    padding: 20px 40px;
+}
+
+.parallax-teksts h2 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    text-shadow: 2px 2px 6px rgba(0,0,0,0.8);
+}
+
+/* ==========================================
+   INDIVIDUĀLIE PARALLAX ATTĒLI (4 dažādi)
+   ========================================== */
+
+/* 1. Parallax - tumšzils tehnoloģiju attēls */
+.p1 {
+    background-image: url('https://images.unsplash.com/photo-1518770660439-4636190af475?w=1600');
+}
+
+/* 2. Parallax - dabas ainava */
+.p2 {
+    background-image: url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1600');
+}
+
+/* 3. Parallax - pilsēta naktī */
+.p3 {
+    background-image: url('https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=1600');
+}
+
+/* 4. Parallax - kosmoss */
+.p4 {
+    background-image: url('https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?w=1600');
+}
+
+/* ==========================================
+   PIRMAIS TEKSTA BLOKS (papildu atkāpe zem nav)
+   ========================================== */
+#sakums {
+    padding-top: 100px;
+}

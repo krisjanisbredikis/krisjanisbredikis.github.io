@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats Counter</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f4f4f4;
+        }
+        .counter-container {
+            display: flex;
+            justify-content: space-around;
+            width: 80%;
+            max-width: 900px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .counter-item {
+            text-align: center;
+            margin: 10px;
+        }
+        .counter-item .icon {
+            font-size: 40px;
+            color: #3498db;
+            margin-bottom: 10px;
+        }
+        .counter-item .number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .counter-item .label {
+            font-size: 1.2em;
+            color: #7f8c8d;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="counter-container">
+        <div class="counter-item">
+            <div class="icon">&#128100;</div> <!-- Example icon: person -->
+            <div class="number" data-target="12000">0</div>
+            <div class="label">Happy Clients</div>
+        </div>
+        <div class="counter-item">
+            <div class="icon">&#128187;</div> <!-- Example icon: computer -->
+            <div class="number" data-target="4500">0</div>
+            <div class="label">Projects Completed</div>
+        </div>
+        <div class="counter-item">
+            <div class="icon">&#127891;</div> <!-- Example icon: trophy -->
+            <div class="number" data-target="250">0</div>
+            <div class="label">Awards Won</div>
+        </div>
+        <div class="counter-item">
+            <div class="icon">&#128240;</div> <!-- Example icon: newspaper -->
+            <div class="number" data-target="800">0</div>
+            <div class="label">Articles Published</div>
+        </div>
+    </div>
+
+    <script>
+        const counters = document.querySelectorAll('.number');
+        const speed = 200; // The lower the speed, the faster the count
+
+        counters.forEach(counter => {
+            const updateCount = () => {
+                const target = +counter.getAttribute('data-target');
+                const count = +counter.innerText;
+
+                const inc = target / speed;
+
+                if (count < target) {
+                    counter.innerText = Math.ceil(count + inc);
+                    setTimeout(updateCount, 1);
+                } else {
+                    counter.innerText = target;
+                }
+            };
+            updateCount();
+        });
+    </script>
+</body>
+</html>

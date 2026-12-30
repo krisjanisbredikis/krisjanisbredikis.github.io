@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auto Degvielas Izmaksu & Sheets Uzskaite</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-hover: #1557b0;
+            --success: #2e7d32;
+            --bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --text: #202124;
+            --border: #dadce0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            width: 100%;
+            max-width: 580px;
+            border: 1px solid var(--border);
+        }
+        h2 {
+            margin-top: 0;
+            font-size: 22px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 600;
+        }
+        .form-group { margin-bottom: 18px; }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        select, input[type="number"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            background-color: #fff;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            user-select: none;
+        }
+        .checkbox-group input {
+            margin-right: 10px;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+        }
+        #discountPanel {
+            display: none;
+            background: #f1f3f4;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+        }
+        .strategy-tip {
+            background-color: #e8f0fe;
+            border-left: 4px solid var(--primary);
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            margin-bottom: 20px;
+            color: #1967d2;
+            line-height: 1.4;
+        }
+        .summary-box {
+            border-top: 2px dashed var(--border);
+            margin-top: 20px;
+            padding-top: 15px;
+            text-align: center;
+        }
+        .total-price {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--success);
+            margin: 10px 0;
+        }
+        button {
+            display: block;
+            width: 100%;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+        button:hover { background-color: var(--primary-hover); }
+        .sheets-output {
+            margin-top: 20px;
+            display: none;
+        }
+        .sheets-output textarea {
+            width: 100%;
+            height: 65px;
+            font-family: monospace;
+            font-size: 12px;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid var(--border);
+            resize: none;
+            box-sizing: border-box;
+            background: #202124;
+            color: #34a853;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>⛽ Degvielas Izmaksu & Sheets Uzskaite</h2>
+
+    <div class="strategy-tip" id="strategyTip">
+        💡 <strong>Latvijas stratēģija:</strong> Izdevīgākās cenas parasti ir no piektdienas līdz svētdienai automātiskajās uzpildes stacijās (Neste / Viada ADUS), izmantojot mobilo lietotni (ietaupījums līdz pat €0.15/L).
+    </div>
+
+    <div class="form-group">
+        <label for="carSelect">Izvēlies Automašīnas Modeli:</label>
+        <select id="carSelect" onchange="updateTankSize()">
+            <optgroup label="Audi">
+                <option value="40">Audi A1 S-Line 30 TFSI (1.0L, 81kW) [40L]</option>
+                <option value="40">Audi A3 TFSI e (Plug-in Hybrid) [40L]</option>
+                <option value="45" selected>Audi A3 Sportback 30/35 TFSI mHEV (2021-2023) [45L]</option>
+                <option value="50">Audi A3 (8V/8Y FWD standarta) [50L]</option>
+                <option value="55">Audi A3 Quattro / S3 (8V/8Y) [55L]</option>
+                <option value="40">Audi A4 / A5 (B9 bāzes 40L tvertne) [40L]</option>
+                <option value="54">Audi A4 / A5 (B9 FWD standarta) [54L]</option>
+                <option value="58">Audi A4 / A5 Quattro / S4 / S5 (B9) [58L]</option>
+                <option value="64">Audi A4 / A5 (B8 paaudze) [64L]</option>
+                <option value="52">Audi A6 / A7 TFSI e (Plug-in Hybrid) [52L]</option>
+                <option value="63">Audi A6 / A7 (C8 standarta) [63L]</option>
+                <option value="65">Audi A6 / A7 (C7/4G standarta) [65L]</option>
+                <option value="73">Audi A6 / A7 (C8 palielinātā opcija) [73L]</option>
+                <option value="75">Audi A6 / A7 (C7/4G Quattro / opcija) [75L]</option>
+                <option value="65">Audi A8 TFSI e (D5 Plug-in Hybrid) [65L]</option>
+                <option value="75">Audi A8 (D4 īsā bāze) [75L]</option>
+                <option value="82">Audi A8 (D4 / D5 standarta / Long) [82L]</option>
+                <option value="85">Audi SQ8 4.0 TDI V8 (320kW) [85L]</option>
+            </optgroup>
+
+            <optgroup label="Volvo">
+                <option value="48">Volvo XC40 Recharge (T4 / T5 Plug-in Hybrid) [48L]</option>
+                <option value="54">Volvo XC40 (Benzīns / Dīzelis / Mild-Hybrid) [54L]</option>
+                <option value="60">Volvo S60 B5 R-Design AWD Mild Hybrid (184kW) [60L]</option>
+                <option value="60">Volvo V60 (2011–2021, 2.4 D5 / 2.0B Mild-Hybrid) [60L]</option>
+                <option value="70">Volvo XC60 (1. paaudze, 2008–2017) [70L]</option>
+                <option value="71">Volvo XC60 (2. paaudze no 2017.g., B4/B5/D4/D5/T5) [71L]</option>
+                <option value="70">Volvo XC70 (2000–2016) [70L]</option>
+                <option value="68">Volvo XC90 (1. paaudze, Dīzelis) [68L]</option>
+                <option value="80">Volvo XC90 (1. paaudze, Benzīns) [80L]</option>
+                <option value="71">Volvo XC90 (2. paaudze no 2015.g., D5/B5/T5/T6) [71L]</option>
+                <option value="70">Volvo XC90 Recharge (T8 Plug-in Hybrid) [70L]</option>
+            </optgroup>
+
+            <optgroup label="BMW">
+                <option value="85">BMW X5 / X6 (E70/E71, F15/F16) [85L]</option>
+                <option value="80">BMW X5 / X6 (G05/G06 Dīzelis) [80L]</option>
+                <option value="83">BMW X5 / X6 (G05/G06 Benzīns, X5M / X6M) [83L]</option>
+                <option value="69">BMW X5 xDrive45e / xDrive50e (Plug-in Hybrid) [69L]</option>
+            </optgroup>
+
+            <optgroup label="Mercedes-Benz">
+                <option value="35">MB A / B-klase Plug-in Hybrid (A250e / B250e) [35L]</option>
+                <option value="43">MB A / B-klase (W177 / W247, standarta FWD) [43L]</option>
+                <option value="50">MB A / B-klase (W176 / W246, standarta) [50L]</option>
+                <option value="51">MB A / B-klase (W177 / W247, 4MATIC / AMG / opcija) [51L]</option>
+                <option value="56">MB A / B-klase (W176 / W246, AMG A45 / opcija) [56L]</option>
+                <option value="41">MB C-klase (W205 agrīnie, mazā bāzes tvertne) [41L]</option>
+                <option value="50">MB C-klase Plug-in Hybrid (W205 / W206) [50L]</option>
+                <option value="59">MB C-klase (W204 / W205 standarta) [59L]</option>
+                <option value="66">MB C-klase (W206 / palielinātā tvertne) [66L]</option>
+                <option value="50">MB E-klase (W213 4-cil. dīzelis / Plug-in Hybrid) [50L]</option>
+                <option value="59">MB E-klase (W212 standarta) [59L]</option>
+                <option value="66">MB E-klase (W213 benzīns / W214 Mild-Hybrid) [66L]</option>
+                <option value="80">MB E-klase (W212 / W213 palielinātā opcijas tvertne) [80L]</option>
+            </optgroup>
+
+            <optgroup label="Volkswagen (VW)">
+                <option value="40">VW Polo / T-Cross / Taigo [40L]</option>
+                <option value="45">VW Golf 8 (1.0/1.5 eTSI Mild-Hybrid) [45L]</option>
+                <option value="50">VW Golf 7 (1.4 TSI, R-Line) [50L]</option>
+                <option value="50">VW Golf 8 (1.0/1.5 TSI, 2.0 TDI, GTI, R-Line FWD) [50L]</option>
+                <option value="55">VW Golf 8 (R, GTD, R-Line 4MOTION) [55L]</option>
+                <option value="50">VW T-Roc FWD / Caddy / Jetta [50L]</option>
+                <option value="55">VW T-Roc 4MOTION AWD [55L]</option>
+                <option value="66">VW Passat B8 / B9 [66L]</option>
+                <option value="60">VW Multivan T7 / California T7 [60L]</option>
+                <option value="70">VW Transporter / Caravelle / California T6.1 [70L]</option>
+                <option value="80">VW Transporter (Long-Range variants) [80L]</option>
+            </optgroup>
+
+            <optgroup label="Skoda">
+                <option value="45">Skoda Octavia 1.5 TSI / m-hybrid (e-TEC) [45L]</option>
+                <option value="45">Skoda Octavia 2.0 TDI FWD (Mk4) [45L]</option>
+                <option value="50">Skoda Octavia 2.0 TSI / RS FWD [50L]</option>
+                <option value="55">Skoda Octavia 4x4 / RS [55L]</option>
+                <option value="66">Skoda Superb 1.5/2.0 TSI & 2.0 TDI [66L]</option>
+                <option value="50">Skoda Karoq FWD [50L]</option>
+                <option value="55">Skoda Karoq 4x4 [55L]</option>
+                <option value="58">Skoda Kodiaq FWD [58L]</option>
+                <option value="60">Skoda Kodiaq 4x4 / RS [60L]</option>
+            </optgroup>
+        </select>
+    </div>
+
+    <div class="form-group">
+        <label for="fuelPrice">Cena par litru (€):</label>
+        <input type="number" id="fuelPrice" step="0.001" value="1.659" oninput="calculateExpenses()">
+    </div>
+
+    <div class="form-group">
+        <label for="fuelAmount">Daudzums litros (L):</label>
+        <input type="number" id="fuelAmount" step="0.01" value="45" oninput="calculateExpenses()">
+    </div>
+
+    <div class="checkbox-group">
+        <input type="checkbox" id="hasDiscount" onchange="toggleDiscountPanel()">
+        <label for="hasDiscount" style="margin-bottom: 0; cursor: pointer;">Vai ir piemērota akcijas / lojalitātes atlaide?</label>
+    </div>
+
+    <div id="discountPanel">
+        <label for="discountVal">Atlaide uz litru (€):</label>
+        <input type="number" id="discountVal" step="0.01" value="0.04" oninput="calculateExpenses()">
+    </div>
+
+    <div class="summary-box">
+        <div>Pamata cena: <span id="baseCostDisplay">€0.00</span></div>
+        <div style="font-size: 13px; color: #5f6368; margin-top: 4px;">Kopējā atlaide: <span id="savedDisplay">€0.00</span></div>
+        <div class="total-price" id="totalCostDisplay">Kopā: €0.00</div>
+    </div>
+
+    <button onclick="generateSheetsRow()">Sagatavot rindu priekš Google Sheets</button>
+
+    <div class="sheets-output" id="sheetsOutputSection">
+        <label for="sheetsCsvString">📋 Nokopē un ielīmē (Paste) savā Google Sheet tabulā:</label>
+        <textarea id="sheetsCsvString" readonly onclick="this.select()"></textarea>
+        <small style="color:#5f6368; display:block; margin-top: 4px;">Uzklikšķini uz teksta loga, lai to auto-iezīmētu, tad nospied Ctrl+C / Cmd+C.</small>
+    </div>
+</div>
+
+<script>
+    function updateTankSize() {
+        const carSelect = document.getElementById("carSelect");
+        document.getElementById("fuelAmount").value = carSelect.value;
+        calculateExpenses();
+    }
+
+    function toggleDiscountPanel() {
+        const hasDiscount = document.getElementById("hasDiscount").checked;
+        const panel = document.getElementById("discountPanel");
+        panel.style.display = hasDiscount ? "block" : "none";
+        calculateExpenses();
+    }
+
+    function calculateExpenses() {
+        const price = parseFloat(document.getElementById("fuelPrice").value) || 0;
+        const liters = parseFloat(document.getElementById("fuelAmount").value) || 0;
+        const hasDiscount = document.getElementById("hasDiscount").checked;
+        const discountPerLiter = hasDiscount ? (parseFloat(document.getElementById("discountVal").value) || 0) : 0;
+
+        const baseCost = price * liters;
+        const totalDiscount = discountPerLiter * liters;
+        const finalTotal = baseCost - totalDiscount;
+
+        document.getElementById("baseCostDisplay").innerText = "€" + baseCost.toFixed(2);
+        document.getElementById("savedDisplay").innerText = "€" + totalDiscount.toFixed(2);
+        document.getElementById("totalCostDisplay").innerText = "Kopā: €" + finalTotal.toFixed(2);
+        
+        document.getElementById("sheetsOutputSection").style.display = "none";
+    }
+
+    function generateSheetsRow() {
+        const carSelect = document.getElementById("carSelect");
+        const fullText = carSelect.options[carSelect.selectedIndex].text;
+        const vehicleName = fullText.substring(0, fullText.lastIndexOf(" ["));
+        
+        const price = parseFloat(document.getElementById("fuelPrice").value) || 0;
+        const liters = parseFloat(document.getElementById("fuelAmount").value) || 0;
+        const hasDiscount = document.getElementById("hasDiscount").checked ? "Jā" : "Nē";
+        const discountVal = document.getElementById("hasDiscount").checked ? parseFloat(document.getElementById("discountVal").value) || 0 : 0;
+        
+        const totalCost = (price * liters) - (discountVal * liters);
+        const todayStr = new Date().toLocaleDateString('lv-LV');
+
+        const sheetsRow = `${todayStr}	${vehicleName}	€${price.toFixed(3)}	${liters.toFixed(2)}	${hasDiscount}	€${discountVal.toFixed(2)}	€${totalCost.toFixed(2)}`;
+        
+        const outputSection = document.getElementById("sheetsOutputSection");
+        const textarea = document.getElementById("sheetsCsvString");
+        
+        textarea.value = sheetsRow;
+        outputSection.style.display = "block";
+    }
+
+    window.onload = function() {
+        const dayOfWeek = new Date().getDay();
+        if(dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6) {
+            document.getElementById("strategyTip").innerHTML = "🎉 <strong>Nedēļas nogales akcija ir aktīva!</strong> Latvijas degvielas uzpildes stacijās šobrīd ir novērojamas zemākās cenas.";
+        }
+        calculateExpenses();
+    };
+</script>
+
+</body>
+</html>

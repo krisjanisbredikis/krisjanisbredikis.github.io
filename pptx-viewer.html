@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPTX Skatītājs</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="pptx-viewer.css">
+</head>
+<body>
+
+    <!-- ===== NAVIGĀCIJA ===== -->
+    <nav id="navbar">
+        <a href="index.html" class="nav-back"><i class="fas fa-arrow-left"></i> Atpakaļ</a>
+        <div class="nav-logo">PPTX <span class="accent">Skatītājs</span></div>
+        <div class="nav-file-info" id="fileInfo">
+            <i class="fas fa-file-powerpoint"></i>
+            <span id="fileName">Nav ielādēts fails</span>
+        </div>
+    </nav>
+
+    <!-- ===== GALVENAIS IZKĀRTOJUMS ===== -->
+    <div id="appWrapper">
+
+        <!-- ===== SĀNJOSLA – SLAIDU MINIATŪRAS ===== -->
+        <aside id="sidebar" class="sidebar hidden">
+            <div class="sidebar-header">
+                <span class="sidebar-title">Slaidi</span>
+                <span class="slide-count" id="totalSlides">0</span>
+            </div>
+            <div id="thumbnailList" class="thumbnail-list"></div>
+        </aside>
+
+        <!-- ===== GALVENAIS APGABALS ===== -->
+        <main id="mainArea">
+
+            <!-- Augšupielādes ekrāns -->
+            <div id="dropZone" class="drop-zone">
+                <div class="drop-inner">
+                    <div class="drop-icon-wrap">
+                        <i class="fas fa-file-powerpoint drop-icon"></i>
+                    </div>
+                    <h2 class="drop-title">Ielādēt prezentāciju</h2>
+                    <p class="drop-subtitle">Ievelciet .pptx failu šeit vai noklikšķiniet, lai izvēlētos</p>
+                    <label for="fileInput" class="btn-upload">
+                        <i class="fas fa-folder-open"></i> Izvēlēties failu
+                    </label>
+                    <input type="file" id="fileInput" accept=".pptx" hidden>
+                    <p class="drop-note">Atbalstītais formāts: <strong>.pptx</strong> · Apstrāde notiek lokāli, fails netiek augšupielādēts</p>
+                </div>
+            </div>
+
+            <!-- Skatītāja ekrāns -->
+            <div id="viewerArea" class="viewer-area hidden">
+
+                <!-- Slaida rāmis -->
+                <div id="slideWrapper" class="slide-wrapper">
+                    <div id="slideCanvas" class="slide-canvas">
+                        <div id="slideContent" class="slide-content"></div>
+                    </div>
+                </div>
+
+                <!-- Apakšējā vadīklu josla -->
+                <div id="controlBar" class="control-bar">
+                    <div class="ctrl-left">
+                        <button class="ctrl-btn" id="btnFirst" title="Pirmais slaids">
+                            <i class="fas fa-backward-step"></i>
+                        </button>
+                        <button class="ctrl-btn" id="btnPrev" title="Iepriekšējais">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="slide-counter">
+                            <input type="number" id="slideInput" min="1" value="1">
+                            <span class="counter-sep">/</span>
+                            <span id="counterTotal">1</span>
+                        </div>
+                        <button class="ctrl-btn" id="btnNext" title="Nākamais">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        <button class="ctrl-btn" id="btnLast" title="Pēdējais slaids">
+                            <i class="fas fa-forward-step"></i>
+                        </button>
+                    </div>
+
+                    <div class="ctrl-center">
+                        <button class="ctrl-btn" id="btnZoomOut" title="Tuvināt mazāk"><i class="fas fa-minus"></i></button>
+                        <span class="zoom-label" id="zoomLabel">100%</span>
+                        <button class="ctrl-btn" id="btnZoomIn" title="Tuvināt vairāk"><i class="fas fa-plus"></i></button>
+                        <button class="ctrl-btn" id="btnZoomFit" title="Piemērot logam"><i class="fas fa-expand-arrows-alt"></i></button>
+                    </div>
+
+                    <div class="ctrl-right">
+                        <button class="ctrl-btn" id="btnSidebar" title="Rādīt/slēpt slaidu sarakstu">
+                            <i class="fas fa-th-list"></i>
+                        </button>
+                        <button class="ctrl-btn" id="btnFullscreen" title="Pilnekrāna režīms">
+                            <i class="fas fa-expand"></i>
+                        </button>
+                        <button class="ctrl-btn" id="btnNewFile" title="Atvērt citu failu">
+                            <i class="fas fa-folder-open"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ===== IELĀDES PAZIŅOJUMS ===== -->
+    <div id="loadingOverlay" class="loading-overlay hidden">
+        <div class="loading-box">
+            <div class="spinner"></div>
+            <p id="loadingText">Apstrādā failu...</p>
+        </div>
+    </div>
+
+    <!-- ===== KĻŪDAS PAZIŅOJUMS ===== -->
+    <div id="toastMsg" class="toast hidden"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="pptx-viewer.js"></script>
+</body>
+</html>

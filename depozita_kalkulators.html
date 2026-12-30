@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Depozīta kalkulators</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f8;--card:#fff;--ink:#17212b;--muted:#667382;--line:#dce2e8;--accent:#176b55;--soft:#e8f4ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+main{width:min(760px,100%);margin:0 auto;padding:28px 18px 48px}
+header{margin-bottom:22px}
+h1{font-size:clamp(1.7rem,5vw,2.3rem);line-height:1.15;margin:0 0 8px}
+p{margin:0;color:var(--muted)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin:14px 0;box-shadow:0 5px 20px #14202b08}
+.rate{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--soft);border-radius:12px;padding:12px 14px;margin-bottom:16px}
+.rate strong{font-size:1.2rem;color:var(--accent)}
+.item{display:grid;grid-template-columns:1fr minmax(100px,150px);gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item label{font-weight:650}
+.item small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+input[type=number]{width:100%;padding:12px;border:1px solid #c8d1da;border-radius:10px;font:inherit;text-align:right;background:white;color:var(--ink)}
+input:focus{outline:3px solid #176b5525;border-color:var(--accent)}
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.metric{background:#f7f9fa;border-radius:13px;padding:15px}
+.metric span{display:block;color:var(--muted);font-size:.9rem}
+.metric strong{display:block;font-size:clamp(1.5rem,5vw,2rem);font-variant-numeric:tabular-nums}
+.total{background:var(--accent);color:white}
+.total span{color:#e0f0e9}
+.total strong{font-size:clamp(2rem,7vw,2.7rem)}
+.breakdown{width:100%;border-collapse:collapse;margin-top:12px}
+.breakdown td{padding:9px 0;border-bottom:1px solid var(--line)}
+.breakdown td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px}
+button{border:0;border-radius:10px;padding:11px 15px;font:inherit;font-weight:650;cursor:pointer}
+#reset{background:#edf1f4;color:#344250}
+.note{font-size:.86rem;color:var(--muted);margin-top:14px}
+@media(max-width:480px){main{padding:22px 14px 36px}.panel{padding:16px}.summary{grid-template-columns:1fr 1fr}.item{grid-template-columns:1fr 104px;gap:8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Depozīta kalkulators</h1>
+  <p>Aprēķini, cik liela depozīta summa ir par savāktajām pudelēm un skārdenēm.</p>
+</header>
+
+<section class="panel" aria-label="Ievades dati">
+  <div class="rate"><span>Depozīts par vienu iepakojumu</span><strong>0,10 €</strong></div>
+  <div class="item">
+    <label for="bottle05">Plastmasas pudeles — 0,5 L<small>Norādi pudeļu skaitu</small></label>
+    <input id="bottle05" type="number" min="0" step="1" value="0" inputmode="numeric">
+  </div>
+  <div class="item">
+    <label for="bottle15">Plastmasas pudeles — 1,5 L<small>Norādi pudeļu skaitu</small></label>
+    <input id="bottle15" type="number" min="0" step="1" value="0" inputmode="numeric">
+  </div>
+  <div class="item">
+    <label for="can05">Skārdenes — 0,5 L<small>Norādi skārdeņu skaitu</small></label>
+    <input id="can05" type="number" min="0" step="1" value="0" inputmode="numeric">
+  </div>
+  <div class="actions">
+    <span class="note">Rezultāts atjaunojas automātiski.</span>
+    <button id="reset" type="button">Notīrīt</button>
+  </div>
+</section>
+
+<section class="panel" aria-live="polite">
+  <div class="summary">
+    <div class="metric total"><span>Kopējā kaucija</span><strong id="total">0,00 €</strong></div>
+    <div class="metric"><span>Iepakojumu skaits</span><strong id="count">0</strong></div>
+  </div>
+  <table class="breakdown" aria-label="Aprēķina sadalījums">
+    <tbody>
+      <tr><td>0,5 L plastmasas pudeles</td><td id="sum05">0,00 €</td></tr>
+      <tr><td>1,5 L plastmasas pudeles</td><td id="sum15">0,00 €</td></tr>
+      <tr><td>0,5 L skārdenes</td><td id="sumCan">0,00 €</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Aprēķins pieņem, ka katram ievadītajam iepakojumam ir piemērojams 0,10 € depozīts. Taromātā pieņem tikai depozīta zīmei un iepakojuma prasībām atbilstošu taru.</p>
+</section>
+</main>
+<script>
+const rate = 0.10;
+const fields = [
+  {id:"bottle05", output:"sum05"},
+  {id:"bottle15", output:"sum15"},
+  {id:"can05", output:"sumCan"}
+];
+const euro = value => value.toLocaleString("lv-LV",{style:"currency",currency:"EUR"});
+function calculate(){
+  let count=0;
+  let total=0;
+  fields.forEach(field=>{
+    const input=document.getElementById(field.id);
+    const quantity=Math.max(0,Math.floor(Number(input.value)||0));
+    if(input.value!=="" && Number(input.value)<0) input.value=0;
+    count+=quantity;
+    const amount=quantity*rate;
+    total+=amount;
+    document.getElementById(field.output).textContent=euro(amount);
+  });
+  document.getElementById("count").textContent=count.toLocaleString("lv-LV");
+  document.getElementById("total").textContent=euro(total);
+}
+fields.forEach(field=>document.getElementById(field.id).addEventListener("input",calculate));
+document.getElementById("reset").addEventListener("click",()=>{
+  fields.forEach(field=>document.getElementById(field.id).value=0);
+  calculate();
+});
+calculate();
+</script>
+</body>
+</html>
